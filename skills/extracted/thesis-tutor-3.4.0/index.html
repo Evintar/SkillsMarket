@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>thesis-tutor — 论文写作全流程AI导师</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0a06;
+    --paper: #faf8f3;
+    --paper2: #f2ede4;
+    --paper3: #e8e2d6;
+    --accent: #c8401a;
+    --accent-light: #e85a35;
+    --gold: #b8860b;
+    --muted: #6b635a;
+    --border: #d9d2c5;
+    --success: #2d8a4e;
+    --shadow: rgba(13,10,6,0.08);
+    --shadow-lg: rgba(13,10,6,0.16);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100; padding: 24px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.3s ease;
+  }
+  nav.scrolled {
+    background: rgba(250,248,243,0.95);
+    backdrop-filter: blur(16px);
+    padding: 16px 48px;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .nav-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--ink); display: flex; align-items: center; gap: 8px;
+  }
+  .nav-brand::before { content: ''; width: 8px; height: 8px; background: var(--accent); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .btn-start {
+    background: var(--ink); color: var(--paper);
+    padding: 12px 24px; font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px; font-weight: 500; border: none; cursor: pointer;
+    transition: all 0.25s; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-start:hover { background: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 120px 48px; background: var(--paper);
+  }
+  .hero-inner {
+    max-width: 1100px; width: 100%;
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: center;
+  }
+  .hero-version { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .hero-version span {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.1em; padding: 5px 12px; background: var(--ink); color: var(--paper);
+  }
+  .hero-version em { font-style: normal; font-size: 11px; color: var(--muted); }
+  .hero-title {
+    font-family: 'Noto Serif SC', serif; font-weight: 900;
+    font-size: clamp(48px, 6vw, 80px); line-height: 1.05;
+    letter-spacing: -0.03em; margin-bottom: 24px;
+  }
+  .hero-title .highlight { color: var(--accent); position: relative; display: inline-block; }
+  .hero-title .highlight::after {
+    content: ''; position: absolute; bottom: 8px; left: 0; right: 0;
+    height: 12px; background: rgba(200,64,26,0.15); z-index: -1; transform: skewX(-8deg);
+  }
+  .hero-tagline {
+    font-family: 'Noto Serif SC', serif; font-size: clamp(18px, 2vw, 22px);
+    font-weight: 400; color: var(--muted); margin-bottom: 40px; line-height: 1.6;
+  }
+  .hero-cta { display: flex; gap: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px;
+    font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 500;
+    text-decoration: none; transition: all 0.25s ease; cursor: pointer; border: none;
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,64,26,0.25); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .hero-card {
+    background: #fff; border: 1px solid var(--border); padding: 32px;
+    position: relative; box-shadow: 0 24px 64px var(--shadow-lg);
+  }
+  .hero-card::before { content: ''; position: absolute; top: -1px; right: -1px; width: 40px; height: 40px; background: var(--accent); }
+  .hero-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .hero-card-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .hero-card-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 4px 10px; background: var(--success); color: #fff; letter-spacing: 0.05em; }
+  .hero-stat-row { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+  .hero-stat-row:last-child { border-bottom: none; }
+  .hero-stat-num { font-family: 'Noto Serif SC', serif; font-size: 32px; font-weight: 700; color: var(--accent); min-width: 60px; }
+  .hero-stat-label { font-size: 14px; }
+  .hero-stat-label span { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+
+  /* SECTION COMMON */
+  section { padding: 120px 48px; }
+  .section-header { max-width: 600px; margin-bottom: 64px; }
+  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; display: block; }
+  .section-title { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.2; margin-bottom: 16px; }
+  .section-desc { font-size: 15px; color: var(--muted); line-height: 1.9; }
+  .container { max-width: 1300px; margin: 0 auto; }
+
+  /* DEMO */
+  .demo-section { background: var(--ink); color: var(--paper); padding: 100px 48px; }
+  .demo-section .section-label { color: var(--accent-light); }
+  .demo-section .section-title { color: var(--paper); }
+  .demo-section .section-desc { color: rgba(250,248,243,0.55); }
+  .demo-container {
+    display: grid; grid-template-columns: 280px 1fr; gap: 0;
+    background: rgba(250,248,243,0.03); border: 1px solid rgba(250,248,243,0.08);
+    margin-top: 48px; min-height: 600px;
+  }
+  .demo-sidebar { border-right: 1px solid rgba(250,248,243,0.08); padding: 0; }
+  .demo-sidebar-header {
+    padding: 20px 24px; border-bottom: 1px solid rgba(250,248,243,0.08);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.1em; color: rgba(250,248,243,0.4); text-transform: uppercase;
+  }
+  .demo-scenarios { list-style: none; }
+  .demo-scenario {
+    padding: 16px 24px; border-bottom: 1px solid rgba(250,248,243,0.05);
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+  }
+  .demo-scenario:hover { background: rgba(250,248,243,0.03); }
+  .demo-scenario.active { background: rgba(200,64,26,0.1); border-left: 3px solid var(--accent); }
+  .demo-scenario-icon { font-size: 20px; opacity: 0.6; }
+  .demo-scenario.active .demo-scenario-icon { opacity: 1; }
+  .demo-scenario-title { font-size: 14px; font-weight: 500; color: var(--paper); margin-bottom: 2px; }
+  .demo-scenario-desc { font-size: 11px; color: rgba(250,248,243,0.4); }
+  .demo-chat { display: flex; flex-direction: column; height: 600px; }
+  .demo-chat-header {
+    padding: 20px 24px; border-bottom: 1px solid rgba(250,248,243,0.08);
+    display: flex; align-items: center; justify-content: space-between; background: rgba(250,248,243,0.02);
+  }
+  .demo-chat-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.05em; color: var(--paper); }
+  .demo-chat-status { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--success); }
+  .demo-chat-status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .demo-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+  .demo-message { display: flex; gap: 12px; max-width: 85%; }
+  .demo-message.user { flex-direction: row-reverse; align-self: flex-end; }
+  .demo-message-avatar { width: 32px; height: 32px; background: rgba(250,248,243,0.1); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .demo-message.assistant .demo-message-avatar { background: var(--accent); }
+  .demo-message-content { background: rgba(250,248,243,0.05); padding: 16px 20px; border-radius: 4px; }
+  .demo-message.user .demo-message-content { background: rgba(200,64,26,0.15); }
+  .demo-message-text { font-size: 14px; line-height: 1.8; color: rgba(250,248,243,0.9); }
+  .demo-message-text strong { color: var(--paper); font-weight: 500; }
+  .demo-message-text .highlight { background: rgba(200,64,26,0.3); padding: 1px 4px; color: #fff; }
+  .demo-input-area { padding: 20px 24px; border-top: 1px solid rgba(250,248,243,0.08); display: flex; gap: 12px; align-items: flex-end; }
+  .demo-input-wrap { flex: 1; }
+  .demo-input {
+    width: 100%; background: rgba(250,248,243,0.05); border: 1px solid rgba(250,248,243,0.1);
+    padding: 14px 16px; color: var(--paper); font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px; resize: none; outline: none; transition: border-color 0.2s;
+    min-height: 48px; max-height: 120px;
+  }
+  .demo-input:focus { border-color: var(--accent); }
+  .demo-input::placeholder { color: rgba(250,248,243,0.3); }
+  .demo-send {
+    background: var(--accent); color: #fff; border: none; padding: 14px 24px;
+    font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .demo-send:hover { background: var(--accent-light); }
+  .demo-quick-actions { padding: 12px 24px; border-top: 1px solid rgba(250,248,243,0.05); display: flex; gap: 8px; flex-wrap: wrap; }
+  .demo-quick-btn {
+    background: transparent; border: 1px solid rgba(250,248,243,0.15);
+    color: rgba(250,248,243,0.6); padding: 8px 14px;
+    font-family: 'Noto Sans SC', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .demo-quick-btn:hover { border-color: var(--accent); color: var(--paper); }
+
+  /* STAGES */
+  .stages-section { background: var(--paper); }
+  .stages-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--border); gap: 1px; }
+  .stage-card {
+    background: var(--paper); padding: 40px 28px; text-align: center;
+    position: relative; transition: all 0.3s ease; cursor: pointer;
+  }
+  .stage-card::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 0; height: 3px; background: var(--accent); transition: width 0.4s ease;
+  }
+  .stage-card:hover::after { width: 60%; }
+  .stage-card:hover { background: #fff; transform: translateY(-4px); box-shadow: 0 12px 32px var(--shadow); }
+  .stage-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--border); margin-bottom: 20px; transition: color 0.3s; }
+  .stage-card:hover .stage-num { color: var(--accent); }
+  .stage-icon { font-size: 32px; margin-bottom: 16px; display: block; }
+  .stage-name { font-family: 'Noto Serif SC', serif; font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+  .stage-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .stage-card .click-hint {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--border); margin-top: 16px; letter-spacing: 0.05em;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .stage-card:hover .click-hint { opacity: 1; color: var(--accent); }
+
+  /* MODULES */
+  .modules-section { background: var(--paper2); }
+  .modules-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: var(--border); }
+  .module-card { background: var(--paper2); padding: 36px 28px; transition: all 0.3s; cursor: pointer; }
+  .module-card:hover { background: #fff; transform: translateY(-4px); box-shadow: 0 12px 32px var(--shadow); z-index: 1; }
+  .module-icon { font-size: 28px; margin-bottom: 20px; display: block; }
+  .module-name { font-family: 'Noto Serif SC', serif; font-weight: 600; font-size: 16px; margin-bottom: 12px; }
+  .module-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .module-card .click-hint {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--border); margin-top: 16px; letter-spacing: 0.05em;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .module-card:hover .click-hint { opacity: 1; color: var(--accent); }
+
+  /* TEST */
+  .test-section { background: var(--paper); }
+  .test-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--border); margin-bottom: 48px; }
+  .test-stat { background: var(--paper2); padding: 48px 32px; text-align: center; }
+  .test-stat-num { font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 56px; line-height: 1; color: var(--ink); margin-bottom: 8px; }
+  .test-stat-label { font-size: 13px; color: var(--muted); }
+
+  /* FOOTER */
+  footer { background: var(--ink); color: rgba(250,248,243,0.3); padding: 48px; text-align: center; }
+  .footer-brand { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--paper); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .footer-brand::before { content: ''; width: 6px; height: 6px; background: var(--accent); }
+  .footer-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; }
+
+  /* DETAIL PANEL */
+  .detail-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(13,10,6,0.4); backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+  }
+  .detail-overlay.open { opacity: 1; visibility: visible; }
+  .detail-panel {
+    position: fixed; top: 0; right: 0; width: 560px; max-width: 90vw; height: 100vh;
+    z-index: 201; background: var(--paper);
+    box-shadow: -16px 0 64px rgba(13,10,6,0.2);
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto; display: flex; flex-direction: column;
+  }
+  .detail-panel.open { transform: translateX(0); }
+  .detail-header { padding: 40px 40px 32px; border-bottom: 1px solid var(--border); position: relative; }
+  .detail-close {
+    position: absolute; top: 24px; right: 24px; width: 40px; height: 40px;
+    background: none; border: 1px solid var(--border); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--muted); transition: all 0.2s;
+  }
+  .detail-close:hover { border-color: var(--accent); color: var(--accent); }
+  .detail-icon { font-size: 40px; margin-bottom: 16px; display: block; }
+  .detail-title { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 28px; line-height: 1.3; margin-bottom: 8px; }
+  .detail-subtitle { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .detail-body { padding: 32px 40px 60px; flex: 1; }
+  .detail-section { margin-bottom: 32px; }
+  .detail-section-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .detail-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .detail-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .detail-list li { padding-left: 20px; position: relative; font-size: 14px; line-height: 1.8; color: var(--ink); }
+  .detail-list li::before { content: '\2192'; position: absolute; left: 0; color: var(--accent); font-size: 12px; }
+  .detail-list li strong { font-weight: 500; }
+  .detail-list li em { font-style: normal; color: var(--muted); font-size: 13px; }
+  .detail-tag-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .detail-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    padding: 5px 12px; background: var(--paper2); border: 1px solid var(--border);
+    color: var(--muted); letter-spacing: 0.03em;
+  }
+  .detail-cta {
+    margin-top: 32px; padding: 24px; background: var(--ink); color: var(--paper);
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .detail-cta:hover { background: var(--accent); }
+  .detail-cta-text { font-size: 14px; font-weight: 500; }
+  .detail-cta-text span { display: block; font-size: 12px; font-weight: 300; color: rgba(250,248,243,0.6); margin-top: 4px; }
+  .detail-cta-arrow { font-size: 20px; }
+
+  /* ANIMATIONS */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .typing-indicator { display: flex; gap: 4px; padding: 8px 0; }
+  .typing-indicator span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: typing 1.4s infinite; }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.3; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 1200px) {
+    .stages-grid { grid-template-columns: repeat(4, 1fr); }
+    .modules-grid { grid-template-columns: repeat(3, 1fr); }
+    .demo-container { grid-template-columns: 1fr; }
+    .demo-sidebar { display: none; }
+  }
+  @media (max-width: 1024px) { .hero-inner { grid-template-columns: 1fr; gap: 60px; } }
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .stages-grid { grid-template-columns: repeat(2, 1fr); }
+    .modules-grid { grid-template-columns: 1fr; }
+    .test-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-brand">thesis-tutor</div>
+  <ul class="nav-links">
+    <li><a href="#demo">立即体验</a></li>
+    <li><a href="#stages">七阶段</a></li>
+    <li><a href="#modules">专项模块</a></li>
+    <li><a href="#test">测试报告</a></li>
+  </ul>
+  <div class="nav-cta">
+    <button class="btn-start" onclick="scrollToDemo()">✨ 立即开始</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-version"><span>v3.4</span><em>2026-04-21 · 92/92 PASS · 7项优化完成</em></div>
+      <h1 class="hero-title">论文<span class="highlight">导师</span><br>不是代写</h1>
+      <p class="hero-tagline">解决学生「不知道该说什么」的核心痛点，从选题到答辩，七阶段全程引导。</p>
+      <div class="hero-cta">
+        <a href="#demo" class="btn btn-primary">立即开写 →</a>
+        <a href="#stages" class="btn btn-ghost">查看流程</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="hero-card-title">Test Summary</div>
+          <div class="hero-card-badge">ALL PASS</div>
+        </div>
+        <div class="hero-stat-row"><div class="hero-stat-num">92</div><div class="hero-stat-label">测试用例<span>覆盖7阶段 × 4学科 + 专项</span></div></div>
+        <div class="hero-stat-row"><div class="hero-stat-num">7</div><div class="hero-stat-label">核心阶段<span>选题→开题→大纲→逐章→自检→导出→答辩</span></div></div>
+        <div class="hero-stat-row"><div class="hero-stat-num">5</div><div class="hero-stat-label">专项模块<span>量化/质性/查重/工具链/文献综述</span></div></div>
+        <div class="hero-stat-row"><div class="hero-stat-num">6</div><div class="hero-stat-label">检测维度<span>口语化/结构化/论证力/规范性/创新性/完整性</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="demo-section" id="demo">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Live Demo</span>
+      <h2 class="section-title reveal">立刻开写</h2>
+      <p class="section-desc reveal">点击左侧场景，或直接输入你的问题，体验 thesis-tutor 的引导能力。</p>
+    </div>
+    <div class="demo-container reveal">
+      <div class="demo-sidebar">
+        <div class="demo-sidebar-header">快捷场景</div>
+        <ul class="demo-scenarios">
+          <li class="demo-scenario active" data-scenario="topic"><span class="demo-scenario-icon">🎯</span><div class="demo-scenario-text"><div class="demo-scenario-title">选题诊断</div><div class="demo-scenario-desc">不知道写什么题目</div></div></li>
+          <li class="demo-scenario" data-scenario="outline"><span class="demo-scenario-icon">🗂️</span><div class="demo-scenario-text"><div class="demo-scenario-title">大纲构建</div><div class="demo-scenario-desc">题目定了，搭大纲</div></div></li>
+          <li class="demo-scenario" data-scenario="feedback"><span class="demo-scenario-icon">📝</span><div class="demo-scenario-text"><div class="demo-scenario-title">导师反馈处理</div><div class="demo-scenario-desc">导师说改，不知道怎么改</div></div></li>
+          <li class="demo-scenario" data-scenario="paragraph"><span class="demo-scenario-icon">🔍</span><div class="demo-scenario-text"><div class="demo-scenario-title">段落分析</div><div class="demo-scenario-desc">贴段落，看问题</div></div></li>
+          <li class="demo-scenario" data-scenario="defense"><span class="demo-scenario-icon">🎤</span><div class="demo-scenario-text"><div class="demo-scenario-title">答辩准备</div><div class="demo-scenario-desc">自述稿+问题预判</div></div></li>
+          <li class="demo-scenario" data-scenario="check"><span class="demo-scenario-icon">✅</span><div class="demo-scenario-text"><div class="demo-scenario-title">提交前自检</div><div class="demo-scenario-desc">快交了，最后检查</div></div></li>
+        </ul>
+      </div>
+      <div class="demo-chat">
+        <div class="demo-chat-header">
+          <div class="demo-chat-title">thesis-tutor v3.4</div>
+          <div class="demo-chat-status">Ready</div>
+        </div>
+        <div class="demo-messages" id="demoMessages">
+          <div class="demo-message assistant">
+            <div class="demo-message-avatar">📚</div>
+            <div class="demo-message-content">
+              <div class="demo-message-text">你好！我是 <strong>thesis-tutor</strong>，你的论文写作导师。<br><br>我不会替你写论文，但我会引导你走完从选题到答辩的全流程。<br><br>你可以：<br>• 点击左侧<strong>快捷场景</strong>，选择你当前的困境<br>• 直接在下方输入你的问题<br><br><span class="highlight">现在告诉我：你卡在哪一步了？</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-quick-actions">
+          <button class="demo-quick-btn" onclick="sendQuickMessage('我是计算机专业的，不知道写什么题目')">💻 计算机选题</button>
+          <button class="demo-quick-btn" onclick="sendQuickMessage('我是工商管理专业的，想研究直播电商')">📈 商科选题</button>
+          <button class="demo-quick-btn" onclick="sendQuickMessage('我写了绪论，你帮我看看')">📄 逐章辅导</button>
+          <button class="demo-quick-btn" onclick="sendQuickMessage('导师说我的论证不够深入')">📝 导师反馈</button>
+        </div>
+        <div class="demo-input-area">
+          <div class="demo-input-wrap">
+            <textarea class="demo-input" id="demoInput" placeholder="输入你的论文问题..." rows="1" onkeydown="handleKeyDown(event)"></textarea>
+          </div>
+          <button class="demo-send" id="demoSend" onclick="sendMessage()">发送 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGES -->
+<section class="stages-section" id="stages">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Seven-Stage Workflow</span>
+      <h2 class="section-title reveal">七阶段全流程辅导</h2>
+      <p class="section-desc reveal">每个阶段结束主动提示下一步，不让学生卡住。点击卡片查看详情。</p>
+    </div>
+    <div class="stages-grid reveal">
+      <div class="stage-card" data-detail="stage-1"><div class="stage-num">01</div><span class="stage-icon">🎯</span><div class="stage-name">选题诊断</div><div class="stage-desc">生成3-5个候选题目，附难度/创新性/资料充足度评估</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-2"><div class="stage-num">02</div><span class="stage-icon">📋</span><div class="stage-name">开题报告</div><div class="stage-desc">六部分结构框架，每节含写作提示与常见错误提醒</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-3"><div class="stage-num">03</div><span class="stage-icon">🗂️</span><div class="stage-name">大纲构建</div><div class="stage-desc">多级学术大纲，字数预估，8个学科专属模板</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-4"><div class="stage-num">04</div><span class="stage-icon">✏️</span><div class="stage-name">逐章辅导</div><div class="stage-desc">双模式：贴文字→批注；说"不知道"→框架引导</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-5"><div class="stage-num">05</div><span class="stage-icon">✅</span><div class="stage-name">自检清单</div><div class="stage-desc">四维检查：格式/引用/逻辑/常见硬伤，20项逐一核对</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-6"><div class="stage-num">06</div><span class="stage-icon">📄</span><div class="stage-name">导出 docx</div><div class="stage-desc">生成符合学校模板的Word文档</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="stage-card" data-detail="stage-7"><div class="stage-num">07</div><span class="stage-icon">🎤</span><div class="stage-name">答辩准备</div><div class="stage-desc">自述稿+PPT框架+高频问题预判+对话式模拟</div><div class="click-hint">点击查看详情 →</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="modules-section" id="modules">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Specialist Modules</span>
+      <h2 class="section-title reveal">五大专项辅助模块</h2>
+      <p class="section-desc reveal">按需调用，深度覆盖论文写作中的专项难题。点击卡片查看详情。</p>
+    </div>
+    <div class="modules-grid reveal">
+      <div class="module-card" data-detail="module-1"><span class="module-icon">📊</span><div class="module-name">量化研究</div><div class="module-desc">问卷设计→预测试→SPSS分析→中介效应→调节效应</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="module-card" data-detail="module-2"><span class="module-icon">📋</span><div class="module-name">质性研究</div><div class="module-desc">访谈法/案例研究/扎根理论/主题分析法/NVivo入门</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="module-card" data-detail="module-3"><span class="module-icon">🔍</span><div class="module-name">查重与AI检测</div><div class="module-desc">降重方法/AI率控制/2025-2026知网AIGC 2.0动态</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="module-card" data-detail="module-4"><span class="module-icon">🛠️</span><div class="module-name">工具链</div><div class="module-desc">Zotero/GB-T 7714/数据分析工具/时间规划</div><div class="click-hint">点击查看详情 →</div></div>
+      <div class="module-card" data-detail="module-5"><span class="module-icon">📚</span><div class="module-name">文献综述</div><div class="module-desc">分类框架/述评写法/研究缺口识别/外文检索</div><div class="click-hint">点击查看详情 →</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section class="test-section" id="test">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Test Report</span>
+      <h2 class="section-title reveal">92项综合测试，全部通过</h2>
+      <p class="section-desc reveal">覆盖4个学术方向 × 7个核心阶段 + 跨模块专项 + 边界场景。</p>
+    </div>
+    <div class="test-stats reveal">
+      <div class="test-stat"><div class="test-stat-num">92</div><div class="test-stat-label">测试总数</div></div>
+      <div class="test-stat"><div class="test-stat-num" style="color: var(--success);">92</div><div class="test-stat-label">全部通过</div></div>
+      <div class="test-stat"><div class="test-stat-num">100%</div><div class="test-stat-label">通过率</div></div>
+      <div class="test-stat"><div class="test-stat-num">4</div><div class="test-stat-label">学术方向</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">thesis-tutor</div>
+  <div class="footer-meta">v3.4 · by 一梦繁星 · MIT License · 2026-04-21 · 7项优化完成</div>
+</footer>
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detailOverlay"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <button class="detail-close" id="detailClose">✕</button>
+    <span class="detail-icon" id="detailIcon"></span>
+    <div class="detail-title" id="detailTitle"></div>
+    <div class="detail-subtitle" id="detailSubtitle"></div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<script>
+// ===== DEMO RESPONSES =====
+const DEMO_RESPONSES = {
+  topic: {
+    user: '我是计算机专业的，不知道写什么题目',
+    assistant: '<strong>好的，我来帮你诊断选题方向。</strong><br><br>首先，我需要了解几个关键信息：<br><br><strong>1. 你的学历层次？</strong><br>• 本科 → 建议选择难度适中、资料充足的题目<br>• 硕士 → 需要一定的创新点<br>• 博士 → 需要明确的理论贡献<br><br><strong>2. 你更感兴趣的方向？</strong><br>• <span class="highlight">人工智能/深度学习</span>（如：大语言模型应用、图像识别、NLP）<br>• <span class="highlight">系统与架构</span>（如：分布式系统、云计算、微服务）<br>• <span class="highlight">数据与安全</span>（如：数据挖掘、网络安全、隐私计算）<br><br><strong>3. 你的技术栈/擅长领域？</strong><br>这会影响选题的可行性。<br><br>你可以先回答这些问题，我会根据你的情况生成 3-5 个候选题目，并附上难度评估和创新性分析。'
+  },
+  outline: {
+    user: '我的题目定了，帮我搭个大纲',
+    assistant: '<strong>好的，我来帮你构建论文大纲。</strong><br><br>在生成大纲之前，我需要确认：<br><br><strong>1. 你的论文题目是什么？</strong><br><br><strong>2. 你的学科类型？</strong> 不同学科有不同的结构模板：<br>• <strong>理工科</strong>：绪论→相关工作→方法→实验→结论<br>• <strong>商科</strong>：绪论→文献综述→研究设计→数据分析→结论<br>• <strong>文科</strong>：绪论→文献综述→主体分析→结论<br>• <strong>教育学</strong>：绪论→文献综述→研究设计→结果分析→讨论<br><br><strong>3. 论文字数要求？</strong>（本科8k-1.5w / 硕士3w-5w）<br><br>告诉我这些信息，我会生成：<br>• <span class="highlight">多级学术大纲</span>（章节→节→小节）<br>• <span class="highlight">每节字数预估</span><br>• <span class="highlight">写作要点提示</span>'
+  },
+  feedback: {
+    user: '导师说我的论证不够深入',
+    assistant: '<strong>收到，这是非常常见的导师反馈。</strong><br><br>"论证不够深入"通常意味着以下几个问题之一：<br><br><strong>📌 可能原因 1：停留在描述层面</strong><br>你只是"说"了现象，但没有解释"为什么"<br><span class="highlight">→ 解决：每个观点后追问"为什么是这样？依据是什么？"</span><br><br><strong>📌 可能原因 2：缺少文献对话</strong><br>你的观点没有和现有研究进行对比和对话<br><span class="highlight">→ 解决：添加"XX学者认为...，而本研究发现..."</span><br><br><strong>📌 可能原因 3：逻辑链条断裂</strong><br>从A到B的推导缺少中间步骤<br><span class="highlight">→ 解决：补全推理链条，用"因此→从而→进而"连接</span><br><br><strong>你可以把导师的原话或具体段落贴给我，我来帮你定位问题并给出修改示例。</strong>'
+  },
+  paragraph: {
+    user: '我写了这段，你帮我看看有没有问题',
+    assistant: '<strong>好的，请把你写的段落贴上来。</strong><br><br>我会用<strong>段落分析引擎 v3.0</strong> 进行六维度检测：<br><br>• <strong>口语化检测</strong> → 识别"我觉得""很厉害"等口语表达<br>• <strong>结构化检测</strong> → 是否缺少主题句/支撑句/过渡句<br>• <strong>论证力检测</strong> → 因果是否成立、证据是否充分<br>• <strong>规范性检测</strong> → 引用格式、术语一致性<br>• <strong>创新性检测</strong> → 是否有新观点或纯粹复述<br>• <strong>完整性检测</strong> → 是否缺少关键要素<br><br><span class="highlight">直接粘贴段落即可，我会逐句标注问题并给出修改建议。</span>'
+  },
+  defense: {
+    user: '快答辩了，帮我准备一下',
+    assistant: '<strong>答辩准备，我来帮你系统规划。</strong><br><br>答辩准备包括四个核心部分：<br><br><strong>1. 自述稿（5分钟陈述）</strong><br>• 研究背景与意义（30秒）<br>• 研究问题与方法（1分钟）<br>• 核心发现/创新点（2分钟）<br>• 研究局限与展望（30秒）<br><br><strong>2. PPT框架</strong><br>• 10-15页，每页1个核心观点<br>• 多图表，少文字<br><br><strong>3. 高频问题预判</strong><br>• 你为什么选择这个题目？<br>• 你的创新点是什么？<br>• 你研究的局限性是什么？<br><br><strong>4. 对话式模拟答辩</strong><br><span class="highlight">我扮演答辩委员，你来回答，帮你提前演练。</span><br><br>你想先从哪部分开始？'
+  },
+  check: {
+    user: '快交了，帮我最后检查一下',
+    assistant: '<strong>好的，提交前终极核对清单。</strong><br><br>请按以下 4 个维度逐一检查：<br><br><strong>✅ 格式规范（8项）</strong><br>• 页边距：上下2.54cm，左右3.17cm<br>• 正文字体：宋体小四，行距1.5倍<br>• 标题层级：章→节→小节，字体递减<br>• 页码：正文从第1页开始<br>• 目录：自动生成，页码对齐<br>• 图表编号：图下表上，编号连续<br>• 参考文献：GB/T 7714格式<br>• 封面：学校模板，信息无误<br><br><strong>✅ 引用规范（4项）</strong><br>• 每页至少1-2条引用<br>• 直接引用需加引号+页码<br>• 间接引用需改写+标注来源<br>• 参考文献与引用一一对应<br><br><strong>✅ 逻辑检查（5项）</strong><br>• 研究问题是否贯穿始终？<br>• 方法是否能回答研究问题？<br>• 结论是否回应研究问题？<br>• 章节之间是否有过渡？<br>• 论证链条是否完整？<br><br><strong>✅ 常见硬伤（3项）</strong><br>• 摘要不超过300字<br>• 关键词3-5个<br>• 致谢不出现导师姓名（部分学校）<br><br><span class="highlight">你可以告诉我你的论文类型和字数，我给你一个定制化的检查清单。</span>'
+  }
+};
+
+// ===== DETAIL DATA =====
+const DETAIL_DATA = {
+  'stage-1': {
+    icon: '🎯', title: '阶段① 选题诊断',
+    subtitle: '帮你找到"值得写、写得了"的题目，避免选题即翻车。',
+    body: '<div class="detail-section"><div class="detail-section-title">核心能力</div><ul class="detail-list"><li><strong>三维度选题评估</strong> — 对每个候选题目打分：难度适中性、创新空间、资料充足度</li><li><strong>学科热门方向推荐</strong> — 计算机AI/系统/安全、商科数字营销/组织行为、教育AI辅助教学、法学AI伦理/数据合规</li><li><strong>选题可行性检查</strong> — 是否太大/太窄/太旧/太虚，给出调整建议</li><li><strong>题目精炼</strong> — 从模糊想法到规范学术题目</li></ul></div><div class="detail-section"><div class="detail-section-title">引导流程</div><ul class="detail-list"><li><strong>Step 1</strong> — 询问专业、学历、兴趣方向</li><li><strong>Step 2</strong> — 生成3-5个候选题目 + 三维评分</li><li><strong>Step 3</strong> — 学生选择/调整后，确认最终题目</li><li><strong>Step 4</strong> — 自动提示→进入开题报告阶段</li></ul></div><div class="detail-section"><div class="detail-section-title">常见问题</div><ul class="detail-list"><li>"题目太大怎么办？" → 缩小研究对象/限定范围/聚焦一个维度</li><li>"和同学撞题了？" → 换角度/换方法/换数据源</li><li>"导师说题目不够新？" → 查近3年文献，找研究缺口</li></ul></div><div class="detail-tag-group"><span class="detail-tag">三维度评分</span><span class="detail-tag">学科适配</span><span class="detail-tag">可行性检查</span><span class="detail-tag">题目精炼</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'我是计算机专业的，不知道写什么题目\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>输入你的专业，体验选题诊断</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'stage-2': {
+    icon: '📋', title: '阶段② 开题报告',
+    subtitle: '六部分结构框架，每节含写作提示、常见错误、字数建议。',
+    body: '<div class="detail-section"><div class="detail-section-title">六部分框架</div><ul class="detail-list"><li><strong>1. 研究背景与意义</strong> <em>（800-1200字）</em> — 现实背景→理论背景→研究意义</li><li><strong>2. 文献综述</strong> <em>（1500-2500字）</em> — 国内外研究现状→评述→研究缺口</li><li><strong>3. 研究目标与内容</strong> <em>（500-800字）</em> — 总目标→分目标→研究内容分解</li><li><strong>4. 研究方法与技术路线</strong> <em>（800-1200字）</em> — 方法选择→数据来源→技术路线图</li><li><strong>5. 创新点与难点</strong> <em>（300-500字）</em> — 2-3个创新点 + 预期难点与对策</li><li><strong>6. 研究计划</strong> <em>（300-500字）</em> — 甘特图/时间线 + 阶段性成果</li></ul></div><div class="detail-section"><div class="detail-section-title">每节引导内容</div><ul class="detail-list"><li>写作提示 — 每节应该写什么、不该写什么</li><li>常见错误 — 如"背景写成新闻稿""综述只述不评"</li><li>参考句式 — 学术表达模板，不是代写，是示范</li><li>自查问题 — 写完后对照3-5个问题自我检验</li></ul></div><div class="detail-tag-group"><span class="detail-tag">六部分框架</span><span class="detail-tag">字数建议</span><span class="detail-tag">常见错误</span><span class="detail-tag">参考句式</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'帮我写开题报告的研究背景\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验开题报告引导</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'stage-3': {
+    icon: '🗂️', title: '阶段③ 大纲构建',
+    subtitle: '8个学科专属模板 + 字数预估 + 多级学术大纲。',
+    body: '<div class="detail-section"><div class="detail-section-title">8个学科模板</div><ul class="detail-list"><li><strong>计算机/工科</strong> — 绪论→相关工作→方法→实验→结论</li><li><strong>工商管理</strong> — 绪论→文献综述→理论框架→研究设计→数据分析→结论</li><li><strong>教育学</strong> — 绪论→文献综述→研究设计→结果分析→讨论→结论</li><li><strong>法学</strong> — 绪论→概念界定→比较分析→问题剖析→对策建议→结论</li><li><strong>心理学</strong> — 绪论→文献综述→研究假设→研究方法→结果→讨论</li><li><strong>经济学</strong> — 绪论→文献综述→理论模型→实证分析→结论与建议</li><li><strong>文学</strong> — 绪论→文献综述→主体分析→结论</li><li><strong>医学</strong> — 绪论→材料与方法→结果→讨论→结论（含IRB伦理审批）</li></ul></div><div class="detail-section"><div class="detail-section-title">大纲生成能力</div><ul class="detail-list"><li><strong>三级展开</strong> — 章→节→小节，每级有写作要点</li><li><strong>字数预估</strong> — 根据总字数自动分配各章节字数</li><li><strong>商科案例分支</strong> — 案例研究/实证研究双路径模板</li><li><strong>医学伦理</strong> — 自动嵌入IRB伦理审批章节</li></ul></div><div class="detail-tag-group"><span class="detail-tag">8学科模板</span><span class="detail-tag">字数预估</span><span class="detail-tag">三级展开</span><span class="detail-tag">IRB伦理</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'我的题目定了，帮我搭个大纲\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>输入你的题目，体验大纲生成</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'stage-4': {
+    icon: '✏️', title: '阶段④ 逐章辅导',
+    subtitle: '双模式交互：贴文字→批注反馈 / 说"不知道"→框架引导。',
+    body: '<div class="detail-section"><div class="detail-section-title">双模式自动切换</div><ul class="detail-list"><li><strong>批注反馈模式</strong> — 学生贴了文字→自动进入，逐句标注问题+修改建议</li><li><strong>框架引导模式</strong> — 学生说"不知道怎么写"→自动进入，给出写作框架+引导提问</li><li><strong>无需手动选择</strong> — 根据学生输入自动识别意图，零配置</li></ul></div><div class="detail-section"><div class="detail-section-title">段落分析引擎 v3.0</div><ul class="detail-list"><li><strong>口语化检测</strong> — "我觉得""很厉害"→学术替代建议</li><li><strong>结构化检测</strong> — 是否缺少主题句/支撑句/过渡句</li><li><strong>论证力检测</strong> — 因果是否成立、证据是否充分</li><li><strong>规范性检测</strong> — 引用格式、术语一致性</li><li><strong>创新性检测</strong> — 是否有新观点或纯粹复述</li><li><strong>完整性检测</strong> — 是否缺少关键要素</li></ul></div><div class="detail-section"><div class="detail-section-title">导师反馈处理</div><ul class="detail-list"><li>学生贴导师评语 → 自动解析问题类型</li><li>给出具体修改建议 → 生成修改Checklist</li><li>常见反馈话术解析："论证不够"→描述与论证区分+文献对话+逻辑链条</li></ul></div><div class="detail-tag-group"><span class="detail-tag">双模式</span><span class="detail-tag">六维度检测</span><span class="detail-tag">导师反馈</span><span class="detail-tag">修改示例</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'我写了绪论，你帮我看看\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>粘贴段落，体验六维度分析</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'stage-5': {
+    icon: '✅', title: '阶段⑤ 自检清单',
+    subtitle: '四维20项逐一核对 + 提交前终极8项检查。',
+    body: '<div class="detail-section"><div class="detail-section-title">四维检查体系</div><ul class="detail-list"><li><strong>格式规范（8项）</strong> — 页边距/字体/行距/标题层级/页码/目录/图表编号/封面</li><li><strong>引用规范（4项）</strong> — 引用密度/直接引用格式/间接引用/文参对应</li><li><strong>逻辑检查（5项）</strong> — 研究问题贯穿/方法匹配/结论回应/章节过渡/论证完整</li><li><strong>常见硬伤（3项）</strong> — 摘要字数/关键词数量/致谢规范</li></ul></div><div class="detail-section"><div class="detail-section-title">提交前终极核对（8项）</div><ul class="detail-list"><li>参考文献格式是否统一（GB/T 7714 / APA 等10种）</li><li>图表是否都有编号和标题</li><li>页码是否连续、正文是否从1开始</li><li>目录是否与正文一致</li><li>摘要是否在300字以内</li><li>关键词3-5个、中英文对应</li><li>致谢内容是否合规</li><li>查重率/AI率是否在学校要求范围内</li></ul></div><div class="detail-section"><div class="detail-section-title">参考文献格式支持</div><div class="detail-tag-group"><span class="detail-tag">GB/T 7714</span><span class="detail-tag">APA 7th</span><span class="detail-tag">MLA 9th</span><span class="detail-tag">Chicago</span><span class="detail-tag">Harvard</span><span class="detail-tag">Vancouver</span><span class="detail-tag">IEEE</span><span class="detail-tag">AMA</span><span class="detail-tag">ACS</span><span class="detail-tag">CSE</span></div></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'快交了，帮我最后检查一下\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验自检清单</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'stage-6': {
+    icon: '📄', title: '阶段⑥ 导出 docx',
+    subtitle: '一键生成符合学校模板的Word文档。',
+    body: '<div class="detail-section"><div class="detail-section-title">导出能力</div><ul class="detail-list"><li><strong>调用 docx skill</strong> — 通过 OpenClaw 内置 docx 技能生成 Word 文档</li><li><strong>格式预设</strong> — 页边距、字体、行距、标题样式一键设置</li><li><strong>结构完整</strong> — 封面→摘要→目录→正文→参考文献→致谢</li><li><strong>自动编号</strong> — 章节编号、图表编号、公式编号自动生成</li></ul></div><div class="detail-section"><div class="detail-section-title">格式规范</div><ul class="detail-list"><li>正文：宋体小四，1.5倍行距</li><li>标题：黑体，章三号/节四号/小节小四</li><li>页边距：上下2.54cm，左右3.17cm</li><li>页码：正文从第1页开始，摘要/目录用罗马数字</li><li>图表：图下表上，宋体五号</li></ul></div><div class="detail-tag-group"><span class="detail-tag">docx skill</span><span class="detail-tag">格式预设</span><span class="detail-tag">自动编号</span><span class="detail-tag">完整结构</span></div>'
+  },
+  'stage-7': {
+    icon: '🎤', title: '阶段⑦ 答辩准备',
+    subtitle: '自述稿 + PPT框架 + 高频问题预判 + 对话式模拟答辩。',
+    body: '<div class="detail-section"><div class="detail-section-title">四步答辩准备</div><ul class="detail-list"><li><strong>1. 自述稿撰写</strong> — 5分钟陈述框架：背景(30s)→问题与方法(1min)→核心发现(2min)→局限与展望(30s)</li><li><strong>2. PPT框架设计</strong> — 10-15页，每页1个核心观点，多图表少文字</li><li><strong>3. 高频问题预判</strong> — 根据论文内容生成10-15个可能被问到的问题 + 参考回答要点</li><li><strong>4. 对话式模拟答辩</strong> — AI扮演答辩委员，逐个提问，学生回答后给反馈</li></ul></div><div class="detail-section"><div class="detail-section-title">高频问题示例</div><ul class="detail-list"><li>"你为什么选择这个题目？"</li><li>"你的研究创新点是什么？"</li><li>"你的研究方法有什么局限性？"</li><li>"如果重新做，你会怎么改进？"</li><li>"你的结论对实践有什么指导意义？"</li></ul></div><div class="detail-section"><div class="detail-section-title">对话式模拟答辩流程</div><ul class="detail-list"><li>AI扮演答辩主席 → 开场白 + 介绍流程</li><li>学生自述（5分钟） → AI计时提醒</li><li>AI提问 → 学生回答 → AI评价 + 建议</li><li>3-5轮后 → 综合评价 + 改进建议</li></ul></div><div class="detail-tag-group"><span class="detail-tag">自述稿</span><span class="detail-tag">PPT框架</span><span class="detail-tag">问题预判</span><span class="detail-tag">模拟答辩</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'快答辩了，帮我准备一下\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验答辩准备引导</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'module-1': {
+    icon: '📊', title: '量化研究模块',
+    subtitle: '从问卷设计到SPSS分析，覆盖量化研究全流程。',
+    body: '<div class="detail-section"><div class="detail-section-title">核心流程</div><ul class="detail-list"><li><strong>1. 问卷设计</strong> — 量表选择/自编题目/李克特量表/人口学变量</li><li><strong>2. 预测试</strong> — 项目分析/信度(Cronbach α)/效度(EFA)/题目删减</li><li><strong>3. 正式施测</strong> — 样本量估算/抽样方法/数据清洗</li><li><strong>4. SPSS分析</strong> — 描述统计/相关分析/回归/t检验/方差分析</li><li><strong>5. 中介效应</strong> — Baron & Kenny法/Bootstrap法/PROCESS宏</li><li><strong>6. 调节效应</strong> — 交互项构建/简单斜率分析/PROCESS Model 1/14</li></ul></div><div class="detail-section"><div class="detail-section-title">PROCESS宏指引</div><ul class="detail-list"><li>PROCESS v4.2 安装步骤</li><li>Model 4（中介）/ Model 1/14（调节）/ Model 7/8（有调节的中介）</li><li>结果解读：间接效应/直接效应/条件间接效应</li><li>Bootstrap置信区间判断标准</li></ul></div><div class="detail-section"><div class="detail-section-title">常见问题</div><ul class="detail-list"><li>"样本量不够？" → G*Power估算 + 在线平台扩展</li><li>"信度不够0.7？" → 删题/检查反向计分/重测</li><li>"中介不显著？" → 检查Bootstrap/换方法/讨论原因</li></ul></div><div class="detail-tag-group"><span class="detail-tag">问卷设计</span><span class="detail-tag">SPSS</span><span class="detail-tag">PROCESS</span><span class="detail-tag">中介效应</span><span class="detail-tag">调节效应</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'我要做量化研究，问卷怎么设计\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验量化研究引导</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'module-2': {
+    icon: '📋', title: '质性研究模块',
+    subtitle: '访谈法、案例研究、扎根理论、主题分析、NVivo入门。',
+    body: '<div class="detail-section"><div class="detail-section-title">核心方法</div><ul class="detail-list"><li><strong>访谈法</strong> — 半结构化访谈设计/访谈提纲/追问技巧/转录规范</li><li><strong>案例研究</strong> — 单案例/多案例设计/Yin框架/数据三角验证</li><li><strong>扎根理论</strong> — 开放编码/主轴编码/选择性编码/理论饱和</li><li><strong>主题分析法</strong> — Braun & Clarke六步法</li><li><strong>NVivo入门</strong> — 安装/项目创建/导入/编码/查询/免费替代方案</li></ul></div><div class="detail-section"><div class="detail-section-title">质性研究设计差异</div><ul class="detail-list"><li><strong>教育学</strong> — 偏行动研究+反思日志</li><li><strong>商科</strong> — 偏案例研究+企业访谈</li><li><strong>社会学</strong> — 偏民族志+参与观察</li><li><strong>心理学</strong> — 偏现象学+IPA</li></ul></div><div class="detail-section"><div class="detail-section-title">NVivo操作指引</div><ul class="detail-list"><li>Step 1: 创建项目 → 导入访谈转录文本</li><li>Step 2: 自由编码 → 识别初始主题</li><li>Step 3: 组织节点 → 建立编码层级</li><li>Step 4: 查询与可视化 → 词频/矩阵/模型</li><li>免费替代：Taguette / QDA Miner Free</li></ul></div><div class="detail-tag-group"><span class="detail-tag">访谈法</span><span class="detail-tag">案例研究</span><span class="detail-tag">扎根理论</span><span class="detail-tag">主题分析</span><span class="detail-tag">NVivo</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'我要做质性研究，用访谈法\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验质性研究引导</span></div><div class="detail-cta-arrow">→</div></div>'
+  },
+  'module-3': {
+    icon: '🔍', title: '查重与AI检测模块',
+    subtitle: '合规降重 + AI率控制 + 知网AIGC 2.0动态追踪。',
+    body: '<div class="detail-section"><div class="detail-section-title">查重降重</div><ul class="detail-list"><li><strong>查重原理</strong> — 知网/维普/万方比对机制解读</li><li><strong>合规降重7法</strong> — 同义替换/句式重构/语序调整/长句拆分/短句合并/主动被动转换/增补分析</li><li><strong>常见误区</strong> — 只改同义词≠降重、翻译法已被识别</li></ul></div><div class="detail-section"><div class="detail-section-title">AI率控制</div><ul class="detail-list"><li><strong>AIGC检测机制</strong> — 困惑度/一致性/统计特征</li><li><strong>降AI率方法</strong> — 加入个人观点/插入案例/调整句式节奏/手动改写关键段</li><li><strong>边界提醒</strong> — 不帮助规避检测，只教授合规写作方法</li></ul></div><div class="detail-section"><div class="detail-section-title">2025-2026 知网AIGC 2.0动态</div><ul class="detail-list"><li>多模型联合检测 — GPT-4/Claude/Gemini等主流模型均覆盖</li><li>段落级定位 — 精确到具体段落标注AI生成</li><li>对抗性检测升级 — 识别"改写/翻译"等规避手段</li><li>建议：核心论证段手动写、AI辅助限在文献整理和格式</li></ul></div><div class="detail-tag-group"><span class="detail-tag">合规降重</span><span class="detail-tag">AI率控制</span><span class="detail-tag">AIGC 2.0</span><span class="detail-tag">边界清晰</span></div>'
+  },
+  'module-4': {
+    icon: '🛠️', title: '工具链模块',
+    subtitle: 'Zotero文献管理 / GB-T 7714规范 / 数据分析工具 / 时间规划。',
+    body: '<div class="detail-section"><div class="detail-section-title">文献管理</div><ul class="detail-list"><li><strong>Zotero</strong> — 安装/浏览器插件/文献导入/分类管理/同步/导出引用</li><li><strong>GB/T 7714-2015</strong> — 期刊/专著/学位论文/网络文献格式</li><li><strong>其他工具</strong> — EndNote / Mendeley / NoteExpress 对比与选择</li></ul></div><div class="detail-section"><div class="detail-section-title">数据分析工具</div><ul class="detail-list"><li><strong>SPSS</strong> — 基础操作/常用分析/结果解读</li><li><strong>Python/R</strong> — 数据处理/可视化/统计建模</li><li><strong>Excel</strong> — 快速统计/图表制作/数据清洗</li><li><strong>AMOS</strong> — 结构方程模型/路径分析/模型拟合</li></ul></div><div class="detail-section"><div class="detail-section-title">时间规划</div><ul class="detail-list"><li><strong>本科（3-4个月）</strong> — 选题2周→开题2周→初稿6周→修改3周→定稿1周</li><li><strong>硕士（6-12个月）</strong> — 选题1月→开题1月→文献2月→初稿3月→修改2月→定稿1月</li><li><strong>里程碑设置</strong> — 每个阶段设置check point + 延期预警</li></ul></div><div class="detail-tag-group"><span class="detail-tag">Zotero</span><span class="detail-tag">GB/T 7714</span><span class="detail-tag">SPSS</span><span class="detail-tag">时间规划</span></div>'
+  },
+  'module-5': {
+    icon: '📚', title: '文献综述模块',
+    subtitle: '分类框架 / 述评写法 / 研究缺口识别 / 外文检索实操。',
+    body: '<div class="detail-section"><div class="detail-section-title">综述写作框架</div><ul class="detail-list"><li><strong>分类框架</strong> — 按主题/按方法/按时间线/按理论流派，四种组织方式</li><li><strong>述评写法</strong> — 先述后评/夹述夹评/对比评价三种模式</li><li><strong>研究缺口识别</strong> — 方法缺口/对象缺口/视角缺口/情境缺口</li><li><strong>从综述到假设</strong> — 如何从文献空白自然过渡到研究假设</li></ul></div><div class="detail-section"><div class="detail-section-title">外文文献检索实操</div><ul class="detail-list"><li><strong>数据库选择</strong> — Web of Science / Scopus / Google Scholar / PubMed</li><li><strong>检索策略</strong> — 关键词组合/布尔运算/引用追踪/滚雪球法</li><li><strong>文献筛选</strong> — PRISMA流程/纳入排除标准/质量评估</li><li><strong>阅读策略</strong> — 标题→摘要→图表→结论→全文的分层筛选</li></ul></div><div class="detail-section"><div class="detail-section-title">常见问题</div><ul class="detail-list"><li>"只述不评？" → 每段综述后加1-2句评价/对比/指出不足</li><li>"综述像流水账？" → 用分类框架组织，而非按作者罗列</li><li>"找不到研究缺口？" → 对比不同研究的结论差异+方法局限+未覆盖情境</li></ul></div><div class="detail-tag-group"><span class="detail-tag">分类框架</span><span class="detail-tag">述评写法</span><span class="detail-tag">缺口识别</span><span class="detail-tag">外文检索</span></div><div class="detail-cta" onclick="closeDetail(); scrollToDemo(); document.getElementById(\'demoInput\').value=\'文献综述怎么写才不是流水账\'; sendMessage();"><div class="detail-cta-text">在演示区试试<span>体验文献综述引导</span></div><div class="detail-cta-arrow">→</div></div>'
+  }
+};
+
+// ===== FUNCTIONS =====
+function scrollToDemo() { document.getElementById('demo').scrollIntoView({ behavior: 'smooth' }); }
+
+function addMessage(role, text, isHTML) {
+  const c = document.getElementById('demoMessages');
+  const m = document.createElement('div');
+  m.className = 'demo-message ' + role;
+  m.innerHTML = '<div class="demo-message-avatar">' + (role === 'assistant' ? '📚' : '👤') + '</div><div class="demo-message-content"><div class="demo-message-text">' + (isHTML ? text : text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')) + '</div></div>';
+  c.appendChild(m); c.scrollTop = c.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const c = document.getElementById('demoMessages');
+  const t = document.createElement('div');
+  t.className = 'demo-message assistant'; t.id = 'typingIndicator';
+  t.innerHTML = '<div class="demo-message-avatar">📚</div><div class="demo-message-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  c.appendChild(t); c.scrollTop = c.scrollHeight;
+}
+
+function removeTypingIndicator() { const t = document.getElementById('typingIndicator'); if (t) t.remove(); }
+
+function sendMessage() {
+  const input = document.getElementById('demoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage('user', text); input.value = '';
+  addTypingIndicator();
+  setTimeout(() => {
+    removeTypingIndicator();
+    let r = null; const l = text.toLowerCase();
+    if (l.includes('题目') || l.includes('选题') || l.includes('不知道写什么')) r = DEMO_RESPONSES.topic;
+    else if (l.includes('大纲') || l.includes('搭')) r = DEMO_RESPONSES.outline;
+    else if (l.includes('导师') || l.includes('反馈') || l.includes('改')) r = DEMO_RESPONSES.feedback;
+    else if (l.includes('段落') || l.includes('看看') || l.includes('帮我看看')) r = DEMO_RESPONSES.paragraph;
+    else if (l.includes('答辩') || l.includes('准备')) r = DEMO_RESPONSES.defense;
+    else if (l.includes('检查') || l.includes('自检') || l.includes('快交')) r = DEMO_RESPONSES.check;
+    if (r) addMessage('assistant', r.assistant, true);
+    else addMessage('assistant', '<strong>收到你的问题。</strong><br><br>你可以更具体地描述一下你的情况吗？比如：<br>• 你的专业和学历？<br>• 你目前卡在哪个阶段？<br>• 遇到的具体困难是什么？<br><br><span class="highlight">越具体，我给出的引导越有针对性。</span>', true);
+  }, 800 + Math.random() * 400);
+}
+
+function sendQuickMessage(text) { document.getElementById('demoInput').value = text; sendMessage(); }
+function handleKeyDown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+// Scenario switch
+document.querySelectorAll('.demo-scenario').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.demo-scenario').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    const scenario = el.dataset.scenario;
+    const container = document.getElementById('demoMessages');
+    container.innerHTML = '';
+    if (DEMO_RESPONSES[scenario]) {
+      addMessage('user', DEMO_RESPONSES[scenario].user);
+      addTypingIndicator();
+      setTimeout(() => { removeTypingIndicator(); addMessage('assistant', DEMO_RESPONSES[scenario].assistant, true); }, 600);
+    }
+  });
+});
+
+// Detail panel
+const overlay = document.getElementById('detailOverlay');
+const panel = document.getElementById('detailPanel');
+function openDetail(id) {
+  const d = DETAIL_DATA[id]; if (!d) return;
+  document.getElementById('detailIcon').textContent = d.icon;
+  document.getElementById('detailTitle').textContent = d.title;
+  document.getElementById('detailSubtitle').textContent = d.subtitle;
+  document.getElementById('detailBody').innerHTML = d.body;
+  overlay.classList.add('open'); panel.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetail() {
+  overlay.classList.remove('open'); panel.classList.remove('open');
+  document.body.style.overflow = '';
+}
+overlay.addEventListener('click', closeDetail);
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+document.querySelectorAll('[data-detail]').forEach(el => {
+  el.addEventListener('click', () => openDetail(el.dataset.detail));
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => { if (entry.isIntersecting) { setTimeout(() => entry.target.classList.add('visible'), i * 60); obs.unobserve(entry.target); } });
+}, { threshold: 0.1 });
+reveals.forEach(el => obs.observe(el));
+
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 60); });
+
+// Auto resize textarea
+const textarea = document.getElementById('demoInput');
+textarea.addEventListener('input', () => { textarea.style.height = 'auto'; textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px'; });
+</script>
+</body>
+</html>

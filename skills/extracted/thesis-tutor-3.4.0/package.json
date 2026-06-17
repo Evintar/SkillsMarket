@@ -1,0 +1,52 @@
+{
+  "name": "thesis-tutor",
+  "version": "3.4.0",
+  "description": "论文写作全流程AI导师 — 七阶段辅导系统（选题→开题→大纲→逐章→自检→导出→答辩）",
+  "author": "一梦繁星",
+  "license": "MIT",
+  "keywords": [
+    "thesis",
+    "论文",
+    "写作辅导",
+    "选题",
+    "大纲",
+    "答辩",
+    "查重",
+    "文献综述",
+    "量化研究",
+    "质性研究"
+  ],
+  "skill": {
+    "type": "openclaw-skill",
+    "entry": "SKILL.md",
+    "stages": [
+      "选题诊断",
+      "开题报告",
+      "大纲构建",
+      "逐章辅导",
+      "自检清单",
+      "导出docx",
+      "答辩准备"
+    ],
+    "modules": [
+      "量化研究",
+      "质性研究",
+      "文献综述",
+      "查重指南",
+      "工具链"
+    ],
+    "references_count": 10,
+    "scripts": [
+      "thesis_tutor.py",
+      "export_docx.py",
+      "run_tests.py",
+      "quick_validate.py"
+    ]
+  },
+  "skillhub": {
+    "category": "education",
+    "tags": ["学术写作", "论文指导", "毕业论文", "AI导师"],
+    "difficulty": "beginner",
+    "language": "zh-CN"
+  }
+}

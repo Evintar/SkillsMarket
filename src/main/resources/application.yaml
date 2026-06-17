@@ -1,0 +1,53 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: agenthub
+  datasource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/agenthub?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password:
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+        time-between-eviction-runs: 10s
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+mybatis-plus:
+  type-aliases-package: com.agenthub.entity # 别名扫描包
+logging:
+  level:
+    com.agenthub: debug
+  pattern:
+    dateformat: mm:ss.SSS
+
+llm:
+  api-url: https://token-plan-cn.xiaomimimo.com/v1/chat/completions
+  api-key: ${LLM_API_KEY}
+  model: mimo-v2-pro
+  max-tokens: 2048
+
+rabbitmq:
+  host: 127.0.0.1
+  port: 5672
+  username: guest
+  password: guest
+  virtual-host: /
+  listener:
+    simple:
+      prefetch: 1
+      retry:
+        enabled: true
+        max-attempts: 3
+        initial-interval: 3000
+  template:
+    retry:
+      enabled: true
+      max-attempts: 3

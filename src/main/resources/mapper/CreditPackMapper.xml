@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agenthub.mapper.CreditPackMapper">
+
+    <select id="queryCreditPackOfAgent" resultType="com.agenthub.entity.CreditPack" parameterType="java.lang.Long">
+        SELECT
+            v.`id`, v.`agent_id`, v.`title`, v.`sub_title`, v.`rules`, v.`pay_value`,
+            v.`actual_value`, v.`type`, sv.`stock` , sv.begin_time , sv.end_time
+        FROM tb_credit_pack v
+        LEFT JOIN  tb_seckill_credit_pack sv ON v.id = sv.credit_pack_id
+        WHERE v.agent_id = #{agentId} AND v.status = 1
+    </select>
+</mapper>

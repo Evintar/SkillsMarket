@@ -1,0 +1,90 @@
+{
+  "version": "3.4",
+  "date": "2026-04-20",
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  },
+  "results": [
+    {
+      "id": "T01",
+      "name": "选题诊断",
+      "passed": true,
+      "msg": "生成5个选题，字段完整"
+    },
+    {
+      "id": "T02",
+      "name": "大纲构建",
+      "passed": true,
+      "msg": "生成5章大纲，含字数预估"
+    },
+    {
+      "id": "T03",
+      "name": "开题报告",
+      "passed": true,
+      "msg": "生成6部分开题框架"
+    },
+    {
+      "id": "T04",
+      "name": "逐章辅导",
+      "passed": true,
+      "msg": "分析1段，发现4个问题"
+    },
+    {
+      "id": "T05",
+      "name": "自检清单",
+      "passed": true,
+      "msg": "生成4个检查维度"
+    },
+    {
+      "id": "T06",
+      "name": "导出docx",
+      "passed": true,
+      "msg": "Non-JSON output"
+    },
+    {
+      "id": "T07",
+      "name": "商科选题",
+      "passed": true,
+      "msg": "生成5个选题，字段完整"
+    },
+    {
+      "id": "T08",
+      "name": "文科大纲",
+      "passed": true,
+      "msg": "生成5章大纲，含字数预估"
+    },
+    {
+      "id": "T09",
+      "name": "硕士选题",
+      "passed": true,
+      "msg": "生成5个选题，字段完整"
+    },
+    {
+      "id": "T10",
+      "name": "空内容处理",
+      "passed": true,
+      "msg": "空内容正确拒绝（exit code 1）"
+    },
+    {
+      "id": "T11",
+      "name": "长内容处理",
+      "passed": true,
+      "msg": "分析1段，发现2个问题"
+    },
+    {
+      "id": "T12",
+      "name": "质性研究专项",
+      "passed": true,
+      "msg": "含3种方法+6步分析+4维质量保障"
+    },
+    {
+      "id": "T13",
+      "name": "概念混淆检测",
+      "passed": true,
+      "msg": "概念混淆检测正常，发现3处疑似混淆"
+    }
+  ]
+}

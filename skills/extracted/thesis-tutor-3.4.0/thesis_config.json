@@ -1,0 +1,50 @@
+{
+  "title": "测试论文",
+  "author": "测试作者",
+  "level": "bachelor",
+  "major": "",
+  "advisor": "",
+  "school": "",
+  "date": "2026年04月",
+  "sections": {
+    "abstract_cn": "中文摘要内容...",
+    "abstract_en": "English abstract content...",
+    "keywords_cn": [
+      "关键词1",
+      "关键词2",
+      "关键词3"
+    ],
+    "keywords_en": [
+      "keyword1",
+      "keyword2",
+      "keyword3"
+    ],
+    "chapters": [
+      {
+        "title": "1 绪论",
+        "content": "第一章内容..."
+      },
+      {
+        "title": "2 相关理论与技术基础",
+        "content": "第二章内容..."
+      },
+      {
+        "title": "3 核心方法",
+        "content": "第三章内容..."
+      },
+      {
+        "title": "4 实验与分析",
+        "content": "第四章内容..."
+      },
+      {
+        "title": "5 总结与展望",
+        "content": "第五章内容..."
+      }
+    ],
+    "references": [
+      "[1] 作者. 文献标题[J]. 期刊名, 年份, 卷(期): 页码.",
+      "[2] Author. Title[J]. Journal, Year, Vol(Issue): Pages."
+    ],
+    "acknowledgement": "致谢内容..."
+  }
+}

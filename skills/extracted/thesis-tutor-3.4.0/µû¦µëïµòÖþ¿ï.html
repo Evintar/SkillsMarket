@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>thesis-tutor 小白上手指南</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1814;--paper:#faf8f4;--cream:#f3efe8;--warm-gray:#e8e0d4;--gold:#c8922a;--gold-light:#f0c060;--gold-pale:#fef6e0;--accent:#8b4513;--muted:#7a6a55;--divider:#d4c9b5;--green:#3a7d44;--green-light:#e8f4e8;--red:#c0392b;--red-light:#fdf0ee;--blue:#1d4e8b;--blue-light:#eaf0fa;--shadow:rgba(26,24,20,0.08);--shadow-md:rgba(26,24,20,0.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Sans SC",sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* Reading progress bar */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light));z-index:200;transition:width 0.1s ease;box-shadow:0 0 8px rgba(200,146,42,0.4)}
+
+/* Nav */
+.nav{position:fixed;top:3px;left:0;right:0;z-index:100;background:rgba(250,248,244,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--divider);padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between;transition:box-shadow 0.3s}
+.nav.scrolled{box-shadow:0 2px 20px var(--shadow)}
+.nav-logo{font-family:"Noto Serif SC",serif;font-weight:700;font-size:1.1rem;color:var(--ink);letter-spacing:0.05em;display:flex;align-items:center;gap:0.5rem}
+.nav-logo .dot{color:var(--gold);font-size:1.4rem}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.85rem;font-weight:500;letter-spacing:0.03em;transition:color 0.2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-version{font-size:0.75rem;color:var(--muted);background:var(--cream);padding:3px 10px;border-radius:20px;border:1px solid var(--divider)}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8rem 2rem 6rem;position:relative;overflow:hidden}
+.hero-bg-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-dot{position:absolute;border-radius:50%;opacity:0.18;animation:floatDot 8s ease-in-out infinite}
+@keyframes floatDot{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(10deg)}}
+.hero::before{content:"";position:absolute;top:-40%;left:-20%;width:80%;height:140%;background:radial-gradient(ellipse at center,rgba(200,146,42,0.09) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;bottom:-10%;right:-10%;width:50%;height:80%;background:radial-gradient(ellipse at center,rgba(200,146,42,0.06) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:var(--gold-pale);border:1px solid rgba(200,146,42,0.3);color:var(--accent);font-size:0.8rem;font-weight:500;padding:6px 16px;border-radius:30px;margin-bottom:1.8rem;animation:fadeUp 0.8s ease both}
+.hero-badge .pulse{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero h1{font-family:"Noto Serif SC",serif;font-size:clamp(2.4rem,6vw,4.5rem);font-weight:900;line-height:1.2;letter-spacing:-0.02em;margin-bottom:1.2rem;animation:fadeUp 0.8s 0.15s ease both}
+.hero h1 .gold{color:var(--gold)}
+.hero-subtitle{font-size:clamp(1rem,2vw,1.2rem);color:var(--muted);max-width:560px;margin-bottom:2.5rem;font-weight:300;animation:fadeUp 0.8s 0.3s ease both}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.8s 0.45s ease both}
+.btn-primary{background:var(--ink);color:var(--paper);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.95rem;letter-spacing:0.02em;transition:all 0.25s;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem}
+.btn-primary:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,146,42,0.35)}
+.btn-secondary{background:transparent;color:var(--ink);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.95rem;border:1.5px solid var(--divider);transition:all 0.25s;cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+
+/* Hero feature badges */
+.hero-badges{display:flex;flex-wrap:wrap;gap:0.8rem;justify-content:center;margin-bottom:2.5rem;animation:fadeUp 0.8s 0.6s ease both}
+.hero-badge-item{display:flex;align-items:center;gap:0.4rem;background:var(--paper);border:1px solid var(--divider);padding:6px 14px;border-radius:30px;font-size:0.8rem;color:var(--muted);font-weight:500}
+.hero-badge-item .b-icon{font-size:0.9rem}
+.hero-badge-item .b-text{font-weight:600;color:var(--ink)}
+
+/* Hero stats */
+.hero-stats{display:flex;justify-content:center;gap:3rem;margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--divider);animation:fadeUp 0.8s 0.7s ease both}
+.stat-item{text-align:center}
+.stat-num{font-family:"Noto Serif SC",serif;font-size:2rem;font-weight:900;color:var(--gold);line-height:1}
+.stat-label{font-size:0.75rem;color:var(--muted);margin-top:0.3rem;letter-spacing:0.05em}
+
+/* Scroll hint */
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.4rem;color:var(--muted);font-size:0.72rem;letter-spacing:0.1em;animation:bounce 2.5s infinite}
+.hero-scroll .arrow{width:20px;height:20px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);opacity:0.6}50%{transform:translateX(-50%) translateY(8px);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* Sections */
+.section{padding:7rem 2rem;position:relative}
+.container{max-width:1100px;margin:0 auto}
+
+/* Chapter number badge */
+.chapter-badge{position:relative;display:inline-block;margin-bottom:1.5rem}
+.chapter-num{position:absolute;right:calc(100% + 1.5rem);top:50%;transform:translateY(-50%);font-family:"Noto Serif SC",serif;font-size:6rem;font-weight:900;color:rgba(200,146,42,0.08);line-height:1;user-select:none;pointer-events:none}
+.section-label{font-size:0.72rem;font-weight:700;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;margin-bottom:0.8rem}
+.section-title{font-family:"Noto Serif SC",serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;line-height:1.3;margin-bottom:1rem}
+.section-desc{color:var(--muted);font-size:1.05rem;max-width:600px;margin-bottom:3rem;font-weight:300}
+
+/* What */
+.what-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:3rem}
+.what-card{background:var(--cream);border:1px solid var(--divider);border-radius:16px;padding:2.5rem;position:relative;overflow:hidden;transition:all 0.3s}
+.what-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px var(--shadow);border-color:rgba(200,146,42,0.3)}
+.what-card .card-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.what-card h3{font-family:"Noto Serif SC",serif;font-size:1.25rem;font-weight:700;margin-bottom:0.6rem}
+.what-card p{font-size:0.9rem;color:var(--muted);line-height:1.7}
+.what-card .card-tag{position:absolute;top:1.5rem;right:1.5rem;font-size:0.65rem;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:0.08em}
+.tag-yes{background:var(--green-light);color:var(--green)}
+.tag-no{background:var(--red-light);color:var(--red)}
+.not-vs-do{background:var(--ink);border-radius:20px;padding:2.5rem 3rem;display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch;position:relative;overflow:hidden}
+.not-vs-do::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;opacity:0.5}
+.not-col,.do-col{padding:0 2rem;position:relative;z-index:1}
+.not-col h4,.do-col h4{font-family:"Noto Serif SC",serif;font-size:1.1rem;font-weight:700;margin-bottom:1.2rem}
+.not-col h4{color:#f08080}
+.do-col h4{color:var(--gold-light)}
+.not-col ul,.do-col ul{list-style:none}
+.not-col li,.do-col li{font-size:0.9rem;padding:0.5rem 0;display:flex;align-items:flex-start;gap:0.6rem;color:rgba(255,255,255,0.75)}
+.do-col li{color:rgba(255,255,255,0.9)}
+.not-col li::before{content:"✗";color:#f08080;font-weight:700;flex-shrink:0;margin-top:0.1rem}
+.do-col li::before{content:"✓";color:var(--gold-light);font-weight:700;flex-shrink:0;margin-top:0.1rem}
+.vs-divider{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.5rem;border-left:1px solid rgba(255,255,255,0.15);border-right:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.3);font-family:"Noto Serif SC",serif;font-size:1.2rem;font-weight:700;position:relative;z-index:1}
+
+/* Stages */
+.stages-section{background:var(--cream);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider);overflow:visible}
+.stages-flow{display:flex;align-items:flex-start;overflow-x:auto;padding:3rem 2rem 3rem;gap:0;scrollbar-width:none;position:relative;z-index:1}
+.stages-flow::-webkit-scrollbar{display:none}
+.stage-node{flex:1;min-width:150px;position:relative;padding:0 0.5rem;text-align:center;cursor:default}
+.stage-node::after{content:"→";position:absolute;right:-0.3rem;top:1.4rem;color:var(--gold);font-size:1.1rem;font-weight:700;z-index:2}
+.stage-node:last-child::after{display:none}
+.stage-circle{width:52px;height:52px;border-radius:50%;background:var(--paper);border:2.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:1rem;color:var(--gold);margin:0 auto 0.7rem;transition:all 0.3s;position:relative;z-index:2}
+.stage-node:hover .stage-circle{background:var(--gold);color:var(--paper);transform:scale(1.15);box-shadow:0 6px 20px rgba(200,146,42,0.4)}
+.stage-label{font-size:0.78rem;font-weight:600;text-align:center;color:var(--ink);margin-bottom:0.25rem;font-family:"Noto Serif SC",serif}
+.stage-desc{font-size:0.68rem;color:var(--muted);text-align:center;line-height:1.4;padding:0 0.2rem}
+
+/* Stage tooltip */
+.stage-tooltip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(10px);width:200px;background:var(--ink);color:rgba(255,255,255,0.92);border-radius:12px;padding:1rem 1.2rem;text-align:left;font-size:0.78rem;line-height:1.6;opacity:0;pointer-events:none;transition:opacity 0.25s,transform 0.25s;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+.stage-tooltip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.stage-node:hover .stage-tooltip{opacity:1;transform:translateX(-50%) translateY(0)}
+.stage-tooltip h5{font-family:"Noto Serif SC",serif;font-size:0.82rem;font-weight:700;color:var(--gold-light);margin-bottom:0.4rem}
+.stage-tooltip p{margin-bottom:0.3rem;color:rgba(255,255,255,0.7)}
+.stage-tooltip .tip{margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(255,255,255,0.1);color:var(--gold-light);font-size:0.72rem}
+
+/* Quick start */
+.quick-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.qs-card{background:var(--paper);border:1px solid var(--divider);border-radius:16px;padding:2rem;position:relative;transition:all 0.3s}
+.qs-card:hover{border-color:rgba(200,146,42,0.4);box-shadow:0 12px 32px var(--shadow);transform:translateY(-3px)}
+.qs-num{position:absolute;top:1.5rem;right:1.5rem;width:32px;height:32px;border-radius:50%;background:var(--gold-pale);color:var(--gold);font-weight:900;font-size:0.85rem;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif}
+.qs-card h3{font-family:"Noto Serif SC",serif;font-size:1.15rem;font-weight:700;margin-bottom:0.8rem;padding-right:2.5rem}
+.qs-card p{font-size:0.88rem;color:var(--muted);line-height:1.7}
+.qs-card .example{margin-top:1rem;background:var(--cream);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:0 8px 8px 0;font-size:0.82rem;color:var(--accent);line-height:1.6;font-style:italic}
+
+/* Scenarios */
+.scenarios-section{background:var(--cream);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider)}
+.scenarios-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem}
+.scenario-card{background:var(--paper);border:1px solid var(--divider);border-radius:20px;overflow:hidden;transition:all 0.35s;cursor:default}
+.scenario-card:hover{border-color:rgba(200,146,42,0.4);box-shadow:0 20px 50px var(--shadow-md);transform:translateY(-5px)}
+.scenario-header{padding:1.3rem 1.6rem;display:flex;align-items:center;gap:1rem;border-bottom:1px solid var(--warm-gray);background:var(--cream)}
+.scenario-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.scenario-header h3{font-family:"Noto Serif SC",serif;font-size:1rem;font-weight:700;flex:1}
+.scenario-tag{font-size:0.62rem;padding:2px 8px;border-radius:20px;font-weight:700;letter-spacing:0.05em;margin-left:auto;flex-shrink:0}
+.tag-popular{background:var(--gold-pale);color:var(--accent)}
+.tag-common{background:var(--blue-light);color:var(--blue)}
+.tag-important{background:var(--green-light);color:var(--green)}
+.tag-final{background:var(--red-light);color:var(--red)}
+.scenario-body{padding:1.3rem 1.6rem}
+.scenario-body .sc-who{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem}
+.scenario-body .sc-who-icon{font-size:0.8rem}
+.scenario-body .sc-who-text{font-size:0.78rem;color:var(--muted);font-weight:500}
+.scenario-body p{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:0.8rem}
+.scenario-body .prompt-box{margin-top:0.8rem;background:var(--ink);color:rgba(255,255,255,0.92);font-size:0.8rem;line-height:1.7;padding:0.9rem 1.1rem;border-radius:10px}
+.scenario-body .prompt-box .prompt-label{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;color:var(--gold-light);margin-bottom:0.4rem;display:block}
+.scenario-body .alert{margin-top:0.8rem;padding:0.6rem 0.9rem;background:var(--gold-pale);border:1px solid rgba(200,146,42,0.3);border-radius:8px;font-size:0.78rem;color:var(--accent)}
+.scenario-body .sc-tip{display:flex;align-items:flex-start;gap:0.4rem;margin-top:0.6rem;padding:0.5rem 0.8rem;background:rgba(200,146,42,0.06);border-radius:6px;font-size:0.78rem;color:var(--accent)}
+.scenario-body .sc-tip .ti{color:var(--gold);flex-shrink:0;font-size:0.9rem}
+
+/* Features */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+.feature-card{background:var(--cream);border:1px solid var(--divider);border-radius:16px;padding:2rem;transition:all 0.3s}
+.feature-card:hover{border-color:rgba(200,146,42,0.35);box-shadow:0 10px 28px var(--shadow);transform:translateY(-3px)}
+.feature-icon{font-size:2rem;margin-bottom:0.8rem;display:block}
+.feature-card h3{font-family:"Noto Serif SC",serif;font-size:1.05rem;font-weight:700;margin-bottom:0.6rem}
+.feature-card p{font-size:0.88rem;color:var(--muted);line-height:1.7}
+
+/* FAQ */
+.faq-list{max-width:760px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--divider)}
+.faq-q{width:100%;background:none;border:none;padding:1.3rem 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;text-align:left;font-family:"Noto Serif SC",serif;font-size:1rem;font-weight:600;color:var(--ink);transition:color 0.2s}
+.faq-q:hover{color:var(--gold)}
+.faq-q .q-text{flex:1}
+.faq-q .icon{font-size:1.2rem;color:var(--gold);transition:transform 0.3s;flex-shrink:0;min-width:20px;text-align:center}
+.faq-item.open .faq-q .icon{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1),padding 0.4s cubic-bezier(0.4,0,0.2,1);padding:0;font-size:0.9rem;color:var(--muted);line-height:1.8}
+.faq-item.open .faq-a{max-height:500px;padding:0 0 1.3rem 0}
+.faq-a strong{color:var(--ink)}
+
+/* Example */
+.example-section{max-width:760px;margin:0 auto}
+.example-flow{border:1px solid var(--divider);border-radius:16px;overflow:hidden}
+.example-item{display:flex;gap:1.5rem;padding:1.5rem 2rem;border-bottom:1px solid var(--divider);align-items:flex-start}
+.example-item:last-child{border-bottom:none}
+.example-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:700}
+.avatar-you{background:var(--gold-pale);color:var(--gold)}
+.avatar-ai{background:var(--blue-light);color:var(--blue)}
+.example-text{flex:1}
+.example-text .role{font-size:0.72rem;font-weight:700;letter-spacing:0.1em;margin-bottom:0.3rem}
+.example-text .role.you{color:var(--gold)}
+.example-text .role.ai{color:var(--blue)}
+.example-text .msg{font-size:0.9rem;color:var(--ink);line-height:1.7}
+.example-text .msg.small{font-size:0.82rem;color:var(--muted);line-height:1.6}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:0.9rem}
+th{background:var(--cream);padding:0.9rem 1.5rem;text-align:left;font-family:"Noto Serif SC",serif;font-weight:700;font-size:0.85rem;letter-spacing:0.05em}
+td{padding:0.9rem 1.5rem;border-bottom:1px solid var(--divider);vertical-align:top}
+td:first-child{font-weight:600}
+tr:hover td{background:rgba(200,146,42,0.04)}
+
+/* Divider ornament */
+.divider-ornament{display:flex;align-items:center;gap:1rem;margin:0 auto 0;max-width:1100px;padding:0 2rem}
+.divider-ornament::before,.divider-ornament::after{content:"";flex:1;height:1px;background:linear-gradient(to right,transparent,var(--divider))}
+.divider-ornament::after{background:linear-gradient(to left,transparent,var(--divider))}
+.divider-ornament .orn{color:var(--gold);font-size:1.2rem;opacity:0.5}
+
+/* Footer */
+.footer{background:var(--ink);color:rgba(255,255,255,0.6);text-align:center;padding:3rem 2rem;font-size:0.85rem}
+.footer p{margin-bottom:0.4rem}
+.footer .ver{color:var(--gold-light);font-weight:600}
+.footer .heart{color:var(--red)}
+
+/* Responsive */
+@media(max-width:768px){
+  .what-grid,.quick-steps{grid-template-columns:1fr}
+  .not-vs-do{grid-template-columns:1fr}
+  .not-col,.do-col{padding:0}
+  .vs-divider{flex-direction:row;border:none;border-top:1px solid rgba(255,255,255,0.15);border-bottom:1px solid rgba(255,255,255,0.15);padding:1.5rem 0;margin:1rem 0}
+  .stages-flow{padding:2rem 1rem 1.5rem}
+  .nav-links{display:none}
+  .hero-stats{gap:1.5rem}
+  .stage-tooltip{display:none}
+}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.6s ease,transform 0.6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Copy button */
+.prompt-wrap{position:relative;margin-top:0.8rem}
+.copy-btn{position:absolute;top:0.5rem;right:0.5rem;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);padding:3px 10px;border-radius:6px;font-size:0.68rem;cursor:pointer;transition:all 0.2s;font-family:inherit;letter-spacing:0.05em;z-index:2}
+.copy-btn:hover{background:rgba(200,146,42,0.3);color:var(--gold-light);border-color:rgba(200,146,42,0.5)}
+.copy-btn.copied{background:rgba(58,125,68,0.3);color:#90ee90;border-color:rgba(58,125,68,0.5)}
+
+</style>
+</head>
+<body>
+
+<!-- Reading progress bar -->
+<div id="progress-bar"></div>
+
+<nav class="nav" id="nav">
+  <div class="nav-logo"><span class="dot">◆</span> thesis-tutor</div>
+  <ul class="nav-links">
+    <li><a href="#what">这是什么</a></li>
+    <li><a href="#stages">七阶段</a></li>
+    <li><a href="#quick">快速上手</a></li>
+    <li><a href="#scenarios">场景教程</a></li>
+    <li><a href="#features">专项功能</a></li>
+    <li><a href="#faq">常见问题</a></li>
+    <li><a href="#changelog">更新日志</a></li>
+  </ul>
+  <span class="nav-version">v3.4 · 2026-04-21</span>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg-dots">
+    <div class="hero-dot" style="width:120px;height:120px;background:var(--gold);top:15%;left:8%;animation-delay:0s"></div>
+    <div class="hero-dot" style="width:60px;height:60px;background:var(--gold);top:60%;left:5%;animation-delay:2s"></div>
+    <div class="hero-dot" style="width:80px;height:80px;background:var(--ink);top:25%;right:6%;animation-delay:1s"></div>
+    <div class="hero-dot" style="width:40px;height:40px;background:var(--gold);bottom:30%;right:12%;animation-delay:3s"></div>
+    <div class="hero-dot" style="width:100px;height:100px;background:var(--ink);bottom:20%;left:15%;animation-delay:1.5s"></div>
+  </div>
+  <div class="hero-badge"><span class="pulse"></span> thesis-tutor v3.4 · 论文写作全流程AI导师</div>
+  <h1>论文导师<br><span class="gold">小白上手指南</span></h1>
+  <p class="hero-subtitle">不需要懂任何技术知识，直接照着做就能用起来。<br>从选题到答辩，一步一步带你走完论文全程。</p>
+
+  <!-- Feature badges -->
+  <div class="hero-badges">
+    <div class="hero-badge-item"><span class="b-icon">🌐</span><span class="b-text">无需安装</span></div>
+    <div class="hero-badge-item"><span class="b-icon">⌨️</span><span class="b-text">纯对话操作</span></div>
+    <div class="hero-badge-item"><span class="b-icon">🎓</span><span class="b-text">7阶段全程覆盖</span></div>
+    <div class="hero-badge-item"><span class="b-icon">⚖️</span><span class="b-text">8学科支持</span></div>
+    <div class="hero-badge-item"><span class="b-icon">✅</span><span class="b-text">自检+答辩模拟</span></div>
+  </div>
+
+  <div class="hero-cta">
+    <a href="#scenarios" class="btn-primary">开始使用 →</a>
+    <a href="#quick" class="btn-secondary">3分钟上手</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">写作阶段</div></div>
+    <div class="stat-item"><div class="stat-num">8+</div><div class="stat-label">覆盖学科</div></div>
+    <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">专项模块</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">测试通过率</div></div>
+  </div>
+
+  <div class="hero-scroll"><span>向下滚动</span><div class="arrow"></div></div>
+</section>
+
+<!-- Chapter 01 -->
+<section class="section" id="what">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">01</span>
+      <div class="section-label">Chapter 01</div>
+      <h2 class="section-title">这份工具能做什么</h2>
+    </div>
+    <p class="section-desc">简单说：它像一位24小时在线的导师，带你一步步把论文从零写到交稿。</p>
+
+    <div class="what-grid">
+      <div class="what-card reveal">
+        <span class="card-icon">🎯</span>
+        <h3>它帮你做什么</h3>
+        <p>帮你<strong>想题目</strong>、帮你<strong>搭大纲</strong>、帮你<strong>改内容</strong>、帮你<strong>过答辩</strong>。不是帮你写论文（那是作弊），而是引导你一步一步完成。</p>
+        <span class="card-tag tag-yes">✅ 可以做</span>
+      </div>
+      <div class="what-card reveal">
+        <span class="card-icon">⚠️</span>
+        <h3>它不能做什么</h3>
+        <p>它<strong>不会直接帮你写完整章节</strong>，这是底线。它只引导，不代写；只给建议，最终以你们学校和导师的要求为准。</p>
+        <span class="card-tag tag-no">❌ 不能做</span>
+      </div>
+    </div>
+
+    <div class="not-vs-do reveal">
+      <div class="not-col"><h4>不要这样做 ✗</h4><ul><li>直接让它帮你写完整章节</li><li>假设它知道你们学校的格式要求</li><li>一次粘贴整篇论文</li><li>完全照搬，不经思考</li><li>卡住了硬撑，浪费时间</li></ul></div>
+      <div class="vs-divider">VS</div>
+      <div class="do-col"><h4>应该这样做 ✓</h4><ul><li>把它当导师用，问思路、问方法</li><li>告诉它你的学校和专业要求</li><li>每次粘贴适量内容（500-1500字）</li><li>它的建议作为参考，以导师为准</li><li>有问题就问，不要憋着</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 02 -->
+<section class="section stages-section" id="stages">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">02</span>
+      <div class="section-label">Chapter 02</div>
+      <h2 class="section-title">论文写作七阶段</h2>
+    </div>
+    <p class="section-desc">论文不是一次写完的，是分阶段的。每个阶段它会告诉你下一步做什么。<br>（悬停各阶段查看详情）</p>
+  </div>
+  <div class="stages-flow">
+    <div class="stage-node reveal">
+      <div class="stage-circle">1</div>
+      <div class="stage-label">选题诊断</div>
+      <div class="stage-desc">不知道写什么？帮你找方向</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>专业匹配、兴趣探测、可行性评估</p>
+        <h5>产出物</h5><p>3-5个备选题目 + 推荐理由</p>
+        <div class="tip">💡 先想3个感兴趣的方向再开始</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">2</div>
+      <div class="stage-label">开题报告</div>
+      <div class="stage-desc">定好题目后，写开题报告</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>研究背景、意义、文献综述、研究方法</p>
+        <h5>产出物</h5><p>完整开题报告文档</p>
+        <div class="tip">💡 开题答辩前2周开始准备</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">3</div>
+      <div class="stage-label">大纲构建</div>
+      <div class="stage-desc">搭好章节结构再动笔</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>章节安排、字数分配、逻辑验证</p>
+        <h5>产出物</h5><p>完整论文大纲（逐章+字数）</p>
+        <div class="tip">💡 大纲定了再动笔，事半功倍</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">4</div>
+      <div class="stage-label">逐章辅导</div>
+      <div class="stage-desc">写哪章问哪章，导师式反馈</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>内容批注、逻辑诊断、改进建议</p>
+        <h5>产出物</h5><p>分章节反馈报告</p>
+        <div class="tip">💡 每写完1-2段就发过去看看</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">5</div>
+      <div class="stage-label">自检清单</div>
+      <div class="stage-desc">交稿前全面检查</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>格式检查、内容完整性、查重预判</p>
+        <h5>产出物</h5><p>待办清单 + 优先级排序</p>
+        <div class="tip">💡 交稿前3-5天开始自检</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">6</div>
+      <div class="stage-label">导出Word</div>
+      <div class="stage-desc">一键生成规范文档</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>格式套用、目录生成、页眉页脚</p>
+        <h5>产出物</h5><p>可直接提交的 .docx 文件</p>
+        <div class="tip">💡 先把学校格式要求发给它</div>
+      </div>
+    </div>
+    <div class="stage-node reveal">
+      <div class="stage-circle">7</div>
+      <div class="stage-label">答辩准备</div>
+      <div class="stage-desc">模拟答辩，胸有成竹</div>
+      <div class="stage-tooltip">
+        <h5>核心任务</h5><p>答辩模拟、问题库练习、PPT建议</p>
+        <h5>产出物</h5><p>5-8道预测问题 + 答题思路</p>
+        <div class="tip">💡 答辩前2-3天开始模拟</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 03 -->
+<section class="section" id="quick">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">03</span>
+      <div class="section-label">Chapter 03</div>
+      <h2 class="section-title">3分钟快速上手</h2>
+    </div>
+    <p class="section-desc">只需要会打字和复制粘贴，你就能开始。</p>
+    <div class="quick-steps">
+      <div class="qs-card reveal">
+        <div class="qs-num">1</div>
+        <h3>告诉它你的情况</h3>
+        <p>不要客气，直接说你的专业、年级、题目方向。它会问你一些问题，如实回答就行。</p>
+        <div class="example">"我是大四计算机专业的，要写毕业论文，完全不知道写什么"</div>
+      </div>
+      <div class="qs-card reveal">
+        <div class="qs-num">2</div>
+        <h3>按提示一步一步来</h3>
+        <p>论文分7个阶段，每个阶段它都会告诉你下一步做什么，你不需要自己想，跟着走就行。</p>
+        <div class="example">选题 → 开题 → 搭大纲 → 写正文 → 自查 → 导出 → 答辩</div>
+      </div>
+      <div class="qs-card reveal">
+        <div class="qs-num">3</div>
+        <h3>遇到问题就问</h3>
+        <p>卡住了直接问它。不要硬撑，不要等导师，它随时在线。回答不了的，再去找导师。</p>
+        <div class="example">"导师说第三章论证不够充分，不知道怎么改"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 04 -->
+<section class="section scenarios-section" id="scenarios">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">04</span>
+      <div class="section-label">Chapter 04</div>
+      <h2 class="section-title">分场景使用教程</h2>
+    </div>
+    <p class="section-desc">根据你当前的情况，直接找到对应的场景，照着做。</p>
+
+    <div class="scenarios-grid">
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--gold-pale)">🔍</div><h3>场景A：不知道写什么题目</h3><span class="scenario-tag tag-popular">高频</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：完全没方向、从零开始的同学</span></div>
+          <p>告诉它你的专业和兴趣，它给你推荐3-5个具体题目，每个说明难度和参考资料。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：快速锁定3-5个可行方向，避免在错误方向上浪费时间</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>我是XX专业大四学生，要写毕业论文，完全没有方向。我的专业是市场营销，我对直播带货比较感兴趣。请问有什么好写的题目推荐吗？</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--blue-light)">📋</div><h3>场景B：题目定了，不知道怎么搭大纲</h3><span class="scenario-tag tag-common">常用</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：已定题、刚开始动笔的同学</span></div>
+          <p>定好题目后，让它给你一个完整的章节结构，每个章节告诉你写什么内容、大概多少字。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：10分钟内拿到一份可用的完整论文框架</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>我选了"消费者在直播间的购买意愿影响因素研究"这个题目，帮我搭一个论文大纲</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--green-light)">✏️</div><h3>场景C：写了一部分，想让导师看看</h3><span class="scenario-tag tag-common">常用</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：正在写正文、需要及时反馈的同学</span></div>
+          <p>把写好的内容发过去，它像导师一样给你批注，每次聚焦3-5个最重要的问题。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：每写一段都能得到针对性反馈，而不是全部写完才发现大问题</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>[把写好的内容复制粘贴到这里]</div>
+          <div class="alert">⚠️ 每次粘贴不要超过1500字（1-2段），太长看不过来</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--gold-pale)">💬</div><h3>场景D：导师给了反馈，不知道怎么改</h3><span class="scenario-tag tag-important">重要</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：收到导师修改意见后卡住的同学</span></div>
+          <p>把导师的反馈原话发给它，它帮你理解具体是什么意思、怎么补、怎么改。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：把导师的"模糊反馈"翻译成具体可执行的修改步骤</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>导师说我的第三章结论部分论证不够充分，但我不知道怎么改，该怎么办？</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--blue-light)">✅</div><h3>场景E：快交稿了，想检查有没有遗漏</h3><span class="scenario-tag tag-final">交稿前必用</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：论文基本完成、准备提交的同学</span></div>
+          <p>从四个维度帮你检查：格式、内容完整性、查重风险、答辩准备度。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：交稿前最后一道保险，发现格式错误、遗漏图表编号等常见问题</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>我要交论文了，帮我用自检清单过一遍</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--red-light)">🎤</div><h3>场景F：答辩紧张，想提前练习</h3><span class="scenario-tag tag-popular">高频</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：答辩前1周、想胸有成竹的同学</span></div>
+          <p>它扮演答辩老师，问你3-5个问题，你回答后它告诉你哪里好、哪里需要改进。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：答辩前把常见问题都过一遍，正式答辩不慌</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>帮我模拟一下答辩</div>
+          <div class="alert">💡 尽量用口述的方式回答，不要念稿，提前感受答辩节奏</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+
+      <div class="scenario-card reveal">
+        <div class="scenario-header"><div class="scenario-icon" style="background:var(--gold-pale)">📊</div><h3>场景G：做问卷调查（量化研究）</h3><span class="scenario-tag tag-common">常用</span></div>
+        <div class="scenario-body">
+          <div class="sc-who"><span class="sc-who-icon">👤</span><span class="sc-who-text">适合：需要收集问卷数据、做实证研究的同学</span></div>
+          <p>需要收集调查问卷数据的同学，它帮你规划问卷设计、样本量、数据分析全流程。</p>
+          <div class="sc-tip"><span class="ti">💡</span>效果：从问卷设计到数据分析结果写出论文，一站式搞定</div>
+          <div class="prompt-box"><span class="prompt-label">这样说</span>我要做问卷调查，帮我规划一下怎么做</div>
+        </div><button class="copy-btn" onclick="copyPrompt(this)">复制提示词</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 05 -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">05</span>
+      <div class="section-label">Chapter 05</div>
+      <h2 class="section-title">专项功能（按需使用）</h2>
+    </div>
+    <p class="section-desc">根据你的研究类型，按需调用。</p>
+    <div class="features-grid">
+      <div class="feature-card reveal"><span class="feature-icon">📊</span><h3>问卷调查类研究</h3><p>问卷设计、样本量规划、SPSS数据分析、结果怎么写进论文，一站式辅导。</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">🎙️</span><h3>访谈/案例类研究</h3><p>访谈提纲撰写、案例选择方法、访谈资料整理与分析、结论提炼。</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">🔍</span><h3>查重风险检测</h3><p>评估文字的查重风险，告诉你哪些地方需要改写，AI检测率超标了怎么办。</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">📚</span><h3>文献综述写作</h3><p>从哪里入手、怎么整理归类、怎么写"述评"（评价别人的研究而不是抄）。</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">💻</span><h3>代码/工具链支持</h3><p>Python数据分析、SPSS操作步骤、PROCESS宏安装等，提供傻瓜式操作指引。</p></div>
+      <div class="feature-card reveal"><span class="feature-icon">⚖️</span><h3>多学科模板</h3><p>覆盖8个学科的论文大纲模板（文理工医法教经管），教育/医学/法学专项深度模板。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 06 -->
+<section class="section" style="background:var(--cream);border-top:1px solid var(--divider)" id="faq">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">06</span>
+      <div class="section-label">Chapter 06</div>
+      <h2 class="section-title">常见问题</h2>
+    </div>
+    <p class="section-desc">有疑问？先在这里找找答案。</p>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q1：我打字不好，直接用语音可以吗？</span><span class="icon">+</span></button><div class="faq-a">看你用的工具支不支持语音输入。一般来说，把语音转成文字再粘贴过来就行。</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q2：每次粘贴多少内容合适？</span><span class="icon">+</span></button><div class="faq-a"><strong>500-1500字</strong>最合适，大概是论文1-2段的内容。太长它容易漏掉细节，太短又看不出上下文。</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q3：它给的建议都是对的吗？</span><span class="icon">+</span></button><div class="faq-a">它的建议是基于学术规范的，但每个学校、每个导师要求不同。<strong>建议把它的建议当作参考，最终以你们学校的要求和你导师的意见为准。</strong></div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q4：它会帮我写完整的论文吗？</span><span class="icon">+</span></button><div class="faq-a"><strong>不会直接帮你写。</strong>这是它的底线——它只引导，不代写。如果你说"帮我把XXX章写了"，它会拒绝，并告诉你应该怎么思考这个问题。</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q5：我中途退出，下次还能继续吗？</span><span class="icon">+</span></button><div class="faq-a">可以！下次继续时，直接告诉它你上次做到哪了。比如："我们上次在搭大纲，我选了第一个题目，继续帮我写绪论吧。"</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q6：我没有编程基础，命令行那些东西完全不会……</span><span class="icon">+</span></button><div class="faq-a"><strong>没关系！</strong>这份教程里所有操作都是用自然语言对话完成的，不需要用命令行，不需要安装任何东西。你只需要会打字就够了。</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q7：为什么有时候它回复很慢？</span><span class="icon">+</span></button><div class="faq-a">内容越长、分析越复杂，生成时间越久。如果是完整的大纲或文献综述，可能需要<strong>30-60秒</strong>，请耐心等待。</div></div>
+      <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span class="q-text">Q8：它怎么知道我们学校的格式要求？</span><span class="icon">+</span></button><div class="faq-a"><strong>它不知道，你必须告诉它！</strong>比如："我们学校要求封面有XX信息，目录要自动生成，正文字体是XX"。把学校发的格式要求文件发给它，它会帮你对齐。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Chapter 07 -->
+<section class="section" id="example">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">07</span>
+      <div class="section-label">Chapter 07</div>
+      <h2 class="section-title">完整对话示例</h2>
+    </div>
+    <p class="section-desc">这是一个从零到交稿的完整对话流程，感受一下。</p>
+    <div class="example-section">
+      <div class="example-flow">
+        <div class="example-item"><div class="example-avatar avatar-you">你</div><div class="example-text"><div class="role you">你</div><div class="msg">我是大四市场营销专业的，要写毕业论文，完全不知道写什么题目</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-ai">导</div><div class="example-text"><div class="role ai">AI导师</div><div class="msg">了解！先帮你做个简单的诊断。请告诉我：①你对哪个行业或现象比较感兴趣？②你们学校有没有要求必须用真实数据？③你擅长数据分析还是文字分析？</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-you">你</div><div class="example-text"><div class="role you">你</div><div class="msg">我对直播带货比较感兴趣，学校没有强制要求数据，但我想用真实数据</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-ai">导</div><div class="example-text"><div class="role ai">AI导师</div><div class="msg">好的！给你推荐以下3个适合直播带货主题的题目……（推荐3-5个题目，每个说明难度和参考资料）</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-you">你</div><div class="example-text"><div class="role you">你</div><div class="msg">我选第2个：消费者在直播间的购买意愿影响因素研究</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-ai">导</div><div class="example-text"><div class="role ai">AI导师</div><div class="msg">这个题目很扎实！好，我们进入第2步——开题报告。我先帮你梳理这个研究的研究背景……</div></div></div>
+        <div class="example-item"><div class="example-avatar avatar-ai">导</div><div class="example-text"><div class="role ai">AI导师</div><div class="msg small">（按照AI的引导逐步完成开题报告 → 搭大纲 → 写正文 → 每次粘贴内容获取反馈 → 交稿前自检 → 答辩模拟……完整走完全流程）</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider ornament -->
+<div class="divider-ornament"><span class="orn">✦</span></div>
+
+<!-- Chapter 08 -->
+<section class="section" style="background:var(--cream);border-top:1px solid var(--divider)" id="reminder">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">08</span>
+      <div class="section-label">Chapter 08</div>
+      <h2 class="section-title">重要提醒</h2>
+    </div>
+    <p class="section-desc">记住这几点，用起来更顺。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>✅ 应该做的事</th><th>❌ 不要做的事</th></tr></thead>
+        <tbody>
+          <tr><td>把它当导师用，问思路、问方法</td><td>直接让它帮你写完整章节</td></tr>
+          <tr><td>告诉它你的学校和专业要求</td><td>假设它知道你们学校的格式</td></tr>
+          <tr><td>每次粘贴适量内容（500-1500字）</td><td>一次粘贴整篇论文</td></tr>
+          <tr><td>它的建议作为参考，最终以导师为准</td><td>完全照搬，不经思考</td></tr>
+          <tr><td>有问题就问，不要憋着</td><td>卡住了硬撑，浪费时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- Chapter 09 -->
+<section class="section" id="changelog" style="background:var(--cream);border-top:1px solid var(--divider)">
+  <div class="container">
+    <div class="chapter-badge">
+      <span class="chapter-num">09</span>
+      <div class="section-label">Chapter 09</div>
+      <h2 class="section-title">版本更新记录</h2>
+    </div>
+    <p class="section-desc">每一次迭代，都让论文写作更简单一点。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:80px">版本</th><th style="width:120px">日期</th><th>更新内容</th></tr></thead>
+        <tbody>
+          <tr><td>v1.0</td><td>2026-04-19</td><td>初版上线，核心七阶段流程</td></tr>
+          <tr><td>v2.0</td><td>2026-04-19</td><td>增加答辩模拟、文献综述专项模块</td></tr>
+          <tr><td>v3.0</td><td>2026-04-20</td><td>增加量化研究、查重、工具链专项模块</td></tr>
+          <tr><td>v3.4</td><td>2026-04-21</td><td>大纲模板覆盖8个学科，增加教育/医学/法学深度模板，对话式答辩模拟，92项测试100%通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:3rem;text-align:center;padding:2.5rem;background:var(--gold-pale);border:1px solid rgba(200,146,42,0.25);border-radius:16px">
+      <p style="font-family:Noto Serif SC,serif;font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:0.6rem">有问题或者发现教程有不清楚的地方？</p>
+      <p style="font-size:0.9rem;color:var(--accent)">直接在 SkillHub 反馈，或者发 issue！</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>thesis-tutor v3.4 · 论文写作全流程AI导师</p>
+  <p>更新日期：2026-04-21 · Made with <span class="heart">❤</span> by <span class="ver">一梦繁星</span></p>
+</footer>
+
+<script>
+// Reading progress bar
+window.addEventListener("scroll",()=>{
+  const bar=document.getElementById("progress-bar");
+  const scrolled=document.documentElement.scrollTop;
+  const total=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  bar.style.width=(scrolled/total*100)+"%";
+  document.getElementById("nav").classList.toggle("scrolled",scrolled>50);
+});
+
+// FAQ toggle
+function toggleFaq(btn){
+  const item=btn.parentElement;
+  const wasOpen=item.classList.contains("open");
+  document.querySelectorAll(".faq-item").forEach(i=>i.classList.remove("open"));
+  if(!wasOpen)item.classList.add("open");
+}
+
+
+// Copy prompt to clipboard
+function copyPrompt(btn){
+  const box = btn.previousElementSibling;
+  if (!box) return;
+  const text = box.innerText.replace('这样说', '').trim();
+  navigator.clipboard.writeText(text).then(function() {
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(function() { btn.textContent = '复制提示词'; btn.classList.remove('copied'); }, 2000);
+  }).catch(function() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(function() { btn.textContent = '复制提示词'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Scroll reveal
+const reveals=document.querySelectorAll(".reveal");
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}});
+},{threshold:0.1,rootMargin:"0px 0px -40px 0px"});
+reveals.forEach(r=>io.observe(r));
+</script>
+
+</body>
+</html>

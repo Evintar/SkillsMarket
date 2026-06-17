@@ -1,0 +1,567 @@
+{
+  "version": "3.4",
+  "total": 92,
+  "passed": 92,
+  "failed": 0,
+  "pass_rate": "100.0%",
+  "scenarios": [
+    "CS-Bachelor",
+    "Biz-Master",
+    "Edu-Master",
+    "Law-Bachelor"
+  ],
+  "details": [
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "topic",
+      "desc": "topic success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "topic",
+      "desc": "topics >= 3 (5)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "topic",
+      "desc": "topic has eval dims",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "proposal",
+      "desc": "proposal success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "proposal",
+      "desc": "proposal >= 5 sections (6)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "outline",
+      "desc": "outline success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "literature",
+      "desc": "literature success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "literature",
+      "desc": "literature has structure",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "literature",
+      "desc": "literature has wrong_patterns",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter analyzed >= 1 paragraph",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter has 3 issues",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "chapter",
+      "desc": "detects oral expression",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "check",
+      "desc": "check success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "check",
+      "desc": "checklist >= 3 dimensions (4)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "check",
+      "desc": "checklist has format+citation",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "defense",
+      "desc": "defense success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "defense",
+      "desc": "defense has PPT framework",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "defense",
+      "desc": "defense has self-intro template",
+      "status": "PASS"
+    },
+    {
+      "scenario": "CS-Bachelor",
+      "stage": "defense",
+      "desc": "defense has 5 common questions",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "topic",
+      "desc": "topic success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "topic",
+      "desc": "topics >= 3 (5)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "topic",
+      "desc": "topic has eval dims",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "proposal",
+      "desc": "proposal success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "proposal",
+      "desc": "proposal >= 5 sections (6)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "outline",
+      "desc": "outline success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "literature",
+      "desc": "literature success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "literature",
+      "desc": "literature has structure",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "literature",
+      "desc": "literature has wrong_patterns",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "chapter",
+      "desc": "chapter success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "chapter",
+      "desc": "chapter analyzed >= 1 paragraph",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "chapter",
+      "desc": "chapter has 2 issues",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "chapter",
+      "desc": "detects oral expression",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "check",
+      "desc": "check success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "check",
+      "desc": "checklist >= 3 dimensions (4)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "check",
+      "desc": "checklist has format+citation",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "defense",
+      "desc": "defense success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "defense",
+      "desc": "defense has PPT framework",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "defense",
+      "desc": "defense has self-intro template",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Biz-Master",
+      "stage": "defense",
+      "desc": "defense has 5 common questions",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "topic",
+      "desc": "topic success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "topic",
+      "desc": "topics >= 3 (5)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "topic",
+      "desc": "topic has eval dims",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "proposal",
+      "desc": "proposal success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "proposal",
+      "desc": "proposal >= 5 sections (6)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "outline",
+      "desc": "outline success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "literature",
+      "desc": "literature success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "literature",
+      "desc": "literature has structure",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "literature",
+      "desc": "literature has wrong_patterns",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "chapter",
+      "desc": "chapter success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "chapter",
+      "desc": "chapter analyzed >= 1 paragraph",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "chapter",
+      "desc": "chapter has 2 issues",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "chapter",
+      "desc": "detects oral expression",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "check",
+      "desc": "check success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "check",
+      "desc": "checklist >= 3 dimensions (4)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "check",
+      "desc": "checklist has format+citation",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "defense",
+      "desc": "defense success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "defense",
+      "desc": "defense has PPT framework",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "defense",
+      "desc": "defense has self-intro template",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Edu-Master",
+      "stage": "defense",
+      "desc": "defense has 5 common questions",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "topic",
+      "desc": "topic success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "topic",
+      "desc": "topics >= 3 (3)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "topic",
+      "desc": "topic has eval dims",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "proposal",
+      "desc": "proposal success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "proposal",
+      "desc": "proposal >= 5 sections (6)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "outline",
+      "desc": "outline success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "literature",
+      "desc": "literature success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "literature",
+      "desc": "literature has structure",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "literature",
+      "desc": "literature has wrong_patterns",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter analyzed >= 1 paragraph",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "chapter",
+      "desc": "chapter has 3 issues",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "chapter",
+      "desc": "detects oral expression",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "check",
+      "desc": "check success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "check",
+      "desc": "checklist >= 3 dimensions (4)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "check",
+      "desc": "checklist has format+citation",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "defense",
+      "desc": "defense success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "defense",
+      "desc": "defense has PPT framework",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "defense",
+      "desc": "defense has self-intro template",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Law-Bachelor",
+      "stage": "defense",
+      "desc": "defense has 5 common questions",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "quantitative",
+      "desc": "quantitative success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "quantitative",
+      "desc": "quantitative workflow >= 4 steps (5)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "quantitative",
+      "desc": "quantitative has SPSS checklist",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "qualitative",
+      "desc": "qualitative success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "qualitative",
+      "desc": "qualitative methods >= 3 (3)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "qualitative",
+      "desc": "qualitative has analysis method",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "plagiarism",
+      "desc": "plagiarism success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross-module",
+      "stage": "toolchain",
+      "desc": "toolchain success",
+      "status": "PASS"
+    },
+    {
+      "scenario": "edge",
+      "stage": "empty",
+      "desc": "empty text rejected",
+      "status": "PASS"
+    },
+    {
+      "scenario": "edge",
+      "stage": "long-text",
+      "desc": "long text handled",
+      "status": "PASS"
+    },
+    {
+      "scenario": "edge",
+      "stage": "unknown",
+      "desc": "unknown stage rejected",
+      "status": "PASS"
+    },
+    {
+      "scenario": "edge",
+      "stage": "phd",
+      "desc": "PhD level works",
+      "status": "PASS"
+    }
+  ]
+}
